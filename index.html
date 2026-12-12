@@ -17,7 +17,9 @@ input,select{background:var(--bg);border:1px solid var(--bd);border-radius:10px;
 .sc{font-size:22px;font-weight:800;text-align:center}.hide{display:none}
 </style></head><body>
 <header><span>⚽ كورة ماستر</span><span id="me" class="mu"></span></header>
-<nav id="nav"></nav><main id="m"></main>
+<nav id="nav"></nav>
+<div id="wn" class="c hide" style="margin:0 12px 10px;border-color:#e55;color:#f3ecd8"></div>
+<main id="m"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -26,15 +28,27 @@ input,select{background:var(--bg);border:1px solid var(--bd);border-radius:10px;
 // ====== ضع إعدادات Firebase بتاعتك هنا ======
 const FB={apiKey:"AIzaSyAqAAL0phQXNeooYgLOI93Hf-JTGP6lYYI",authDomain:"myal-79ebd.firebaseapp.com",databaseURL:"https://myal-79ebd-default-rtdb.firebaseio.com",projectId:"myal-79ebd",appId:"1:837757182112:web:afe61704c7e8c9715729c5"};
 // ============================================
-(function(){const ov=document.getElementById("ov"),ovb=document.getElementById("ovb");let done;const ready=new Promise(r=>done=r);
+(function(){const ov=document.getElementById("ov"),ovb=document.getElementById("ovb"),wn=document.getElementById("wn");let done;const ready=new Promise(r=>done=r);
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const warn=t=>{wn.innerHTML=t;wn.classList.remove("hide")};
 if(FB.apiKey.startsWith("YOUR")){ovb.innerHTML="<p>الموقع محتاج إعدادات Firebase. افتح الملف وحط الإعدادات مكان YOUR_...</p>";window.claude={use:async()=>null};return}
-firebase.initializeApp(FB);const A=firebase.auth(),D=firebase.database();let uid=null;
-const ex=(ref)=>ref;
+firebase.initializeApp(FB);const A=firebase.auth(),D=firebase.database();let uid=null,pend=null,lastErr="";
+const showErr=m=>{const x=document.getElementById("er");if(x)x.innerHTML=m;else lastErr=m};
+const fail=e=>e.code=="auth/unauthorized-domain"?"الدومين غير مضاف في Firebase.<br>أضف هذا بالظبط في Authorized domains:<br><b dir=ltr style=\"color:#d4af37\">"+location.hostname+"</b>":(e.code=="auth/popup-closed-by-user"||e.code=="auth/cancelled-popup-request")?"اتقفلت نافذة جوجل قبل ما الدخول يكتمل، جرّب تاني.":E((e.code||"")+" "+(e.message||""));
+const fallbackName=u=>pend||u.displayName||(u.email||"لاعب").split("@")[0];
+// لو الدخول تم بالتحويل (redirect) نستقبل النتيجة أو الخطأ هنا
+A.getRedirectResult().catch(e=>showErr(fail(e)));
 function login(){ovb.innerHTML='<button id="g" style="width:100%;padding:12px;margin:6px 0;border-radius:12px;background:#d4af37;border:0;font-weight:700">الدخول بجوجل</button><div style="margin:10px 0;color:#8d8a7c">أو</div><input id="nm" placeholder="اكتب اسمك" maxlength="20" style="width:100%;padding:11px;border-radius:10px;border:1px solid #2a2820;background:#111;color:#f3ecd8"><button id="an" style="width:100%;padding:12px;margin:6px 0;border-radius:12px;background:#111;color:#f3ecd8;border:1px solid #d4af37">دخول بالاسم</button><div id="er" style="color:#e55"></div>';
-g.onclick=()=>A.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>er.innerHTML=e.code=="auth/unauthorized-domain"?"الدومين غير مضاف في Firebase.<br>أضف هذا بالظبط في Authorized domains:<br><b dir=ltr style=\"color:#d4af37\">"+location.hostname+"</b>":E(e.message));
-an.onclick=async()=>{const n=nm.value.trim();if(!n)return;try{const c=await A.signInAnonymously();await D.ref("users/"+c.user.uid).set({name:n})}catch(e){er.textContent=e.message}}}
-A.onAuthStateChanged(async u=>{if(!u){ov.style.display="flex";return login()}uid=u.uid;let nmv=(await D.ref("users/"+uid+"/name").once("value")).val();if(!nmv){nmv=u.displayName||(u.email||"لاعب").split("@")[0];await D.ref("users/"+uid).set({name:nmv})}
+if(lastErr){document.getElementById("er").innerHTML=lastErr;lastErr=""}
+document.getElementById("g").onclick=async()=>{const P=new firebase.auth.GoogleAuthProvider();P.setCustomParameters({prompt:"select_account"});
+try{await A.signInWithPopup(P)}catch(e){
+if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(e.code)){try{await A.signInWithRedirect(P);return}catch(e2){e=e2}}
+showErr(fail(e))}};
+document.getElementById("an").onclick=async()=>{const n=document.getElementById("nm").value.trim();if(!n)return;pend=n;try{const c=await A.signInAnonymously();await D.ref("users/"+c.user.uid).set({name:n}).catch(()=>{})}catch(e){showErr(fail(e))}}}
+A.onAuthStateChanged(async u=>{if(!u){ov.style.display="flex";return login()}
+uid=u.uid;let nmv=null;
+try{nmv=(await D.ref("users/"+uid+"/name").once("value")).val();if(!nmv){nmv=fallbackName(u);await D.ref("users/"+uid).set({name:nmv})}}
+catch(e){nmv=nmv||fallbackName(u);warn(e&&(e.code=="PERMISSION_DENIED"||/permission/i.test(e.message||""))?"تم تسجيل دخولك، لكن قواعد Realtime Database بترفض القراءة أو الكتابة. عدّل Rules في Firebase Console (Realtime Database ← Rules) عشان النادي والدوريات أونلاين يشتغلوا.":"تم تسجيل دخولك، لكن تعذّر الاتصال بقاعدة البيانات: "+E((e&&e.message)||e))}
 window._nm=nmv;ov.style.display="none";done()});
 const norm=v=>{if(v&&typeof v=="object"){if(v.res===undefined&&v.mem)v.res=[];if(v.sq===undefined&&v.col)v.sq=[]}return v};
 const dbx={doc:p=>({get:async()=>{const v=(await D.ref(p).once("value")).val();return{exists:v!=null,data:()=>norm(v)}},set:async o=>D.ref(p).set(JSON.parse(JSON.stringify(o)))})};
