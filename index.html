@@ -15,10 +15,18 @@ input,select{background:var(--bg);border:1px solid var(--bd);border-radius:10px;
 .mu{color:var(--mu);font-size:12px}.logo{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
 .pl{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd)}.rt{background:var(--ac);color:#000;border-radius:8px;padding:1px 7px;font-weight:700;margin-left:6px}
 .sc{font-size:22px;font-weight:800;text-align:center}.hide{display:none}
+.bar{height:6px;background:#2a2820;border-radius:3px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}.fx{animation:fi .5s both}@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#pitch{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(0deg,#16301f 0 12.5%,#1b3a26 12.5% 25%);border:2px solid #3a3828;margin-bottom:12px}
+#pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(#55553f,#55553f) center/100% 2px no-repeat,radial-gradient(circle,transparent 17%,#55553f 17.6%,#55553f 18.6%,transparent 19.2%);pointer-events:none}
+.sl{position:absolute;transform:translate(-50%,-50%);background:none!important;border:0!important;padding:0!important;display:flex;flex-direction:column;align-items:center;width:72px;cursor:pointer}
+.sl .cr{width:46px;height:46px;border-radius:50%;background:#111;border:3px solid var(--ac);display:grid;place-items:center;font-weight:800;color:var(--tx)}
+.sl.on .cr{outline:3px solid #fff;outline-offset:2px}.sl .nm{font-size:11px;background:rgba(0,0,0,.75);border-radius:6px;padding:0 6px;margin-top:2px;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis;color:#f3ecd8}
+.lg9{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.lg9 button{padding:6px 0;border-radius:10px;font-size:20px}
 </style></head><body>
 <header><span>⚽ كورة ماستر</span><span id="me" class="mu"></span></header>
 <nav id="nav"></nav>
 <div id="wn" class="c hide" style="margin:0 12px 10px;border-color:#e55;color:#f3ecd8"></div>
+<div id="mv" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:90;overflow:auto;padding:20px"><div style="max-width:520px;margin:auto"><button onclick="closeMv()">✖ إغلاق</button><div id="mvb"></div></div></div>
 <main id="m"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -64,50 +72,302 @@ const LG={"الدوري الإنجليزي":{t:[["ليفربول",30,70],["آر�
 "دوري أبطال أوروبا":{t:[["باريس",8,19],["إنتر",8,19],["بايرن",8,18],["ريال مدريد",8,15]],s:[["رافينيا",9],["هاري كين",8],["مبابي",7]]},
 "دوري أبطال أفريقيا":{t:[["الأهلي",6,13],["صن داونز",6,12],["الترجي",6,10],["بيراميدز",6,9]],s:[["مصطفى محمد",5],["بيرسي تاو",4],["محمد هاني",3]]},
 "الدوري الأمريكي":{t:[["إنتر ميامي",34,70],["سينسيناتي",34,66],["كولومبوس",34,62],["لوس أنجلوس",34,58]],s:[["ميسي",22],["سواريز",18],["بوشيتينو",15]]}};
-const PL=[["هالاند","ST",91],["مبابي","ST",91],["صلاح","RW",89],["فينيسيوس","LW",90],["بيلينغهام","CM",90],["رودري","CM",89],["دي بروين","CM",88],["ساكا","RW",87],["لامين يامال","RW",86],["كين","ST",90],["فان دايك","CB",88],["روبن دياس","CB",86],["سالو","CB",84],["أليسون","GK",89],["كورتوا","GK",90],["ألكسندر أرنولد","RB",86],["هاكيمي","RB",85],["ثيو هرنانديز","LB",84],["ديفيس","LB",83],["مرموش","ST",82],["محمد صلاح","RW",89],["أبو علي","ST",78],["الشناوي","GK",77],["بن شرقي","RW",76],["عبد المنعم","CB",74],["زيزو","LW",77],["إمام عاشور","CM",78],["ديابي","LW",72],["ريان آيت","LB",70],["لاعب ناشئ 1","CM",62],["لاعب ناشئ 2","CB",60],["لاعب ناشئ 3","ST",61]].map((p,i)=>({id:i,n:p[0],p:p[1],r:p[2],pr:Math.max(2,Math.round((p[2]-58)**2/6))}));
-const ICO={"الدوري الإنجليزي":"🏴","الدوري الإسباني":"🇪🇸","الدوري المصري":"🇪🇬","دوري أبطال أوروبا":"⭐","دوري أبطال أفريقيا":"🌍","الدوري الأمريكي":"🇺🇸"},NAMES={},ONL=new Set(),BUD=600;let U=null,DB=null,club=null,tab="lg",lgs=localStorage,lg="الدوري الإنجليزي",cur=null;
+const EXTRA=`دوناروما,GK,88
+ماينان,GK,87
+ياسين بونو,GK,86
+تير شتيغن,GK,85
+رايا,GK,85
+أوبلاك,GK,85
+بيكفورد,GK,83
+سومر,GK,83
+مصطفى شوبير,GK,75
+محمد أبو جبل,GK,73
+ويليام ساليبا,CB,88
+غابرييل,CB,87
+ماركينيوس,CB,86
+باستوني,CB,86
+روديغر,CB,85
+رونالد أراوخو,CB,85
+غفارديول,CB,85
+ميليتاو,CB,85
+باو كوبارسي,CB,85
+كوناتي,CB,84
+كالافيوري,CB,84
+أوباميكانو,CB,83
+دي ليخت,CB,83
+مارك غيهي,CB,83
+فوفانا,CB,80
+رامي ربيعة,CB,77
+ياسر إبراهيم,CB,74
+أحمد حجازي,CB,73
+داني كارباخال,RB,85
+فريمبونغ,RB,84
+ريس جيمس,RB,83
+كانسيلو,RB,82
+دالوت,RB,82
+كايل ووكر,RB,80
+مزراوي,RB,80
+محمد هاني,RB,76
+نونو مينديز,LB,86
+كوكوريا,LB,84
+غريمالدو,LB,84
+فيرلان ميندي,LB,83
+روبرتسون,LB,82
+لوكاس هيرنانديز,LB,82
+علي معلول,LB,75
+أحمد فتوح,LB,74
+بيدري,CM,88
+موسيالا,CM,88
+فيتينيا,CM,87
+فالفيردي,CM,87
+ديكلان رايس,CM,87
+برونو فيرنانديز,CM,87
+أوديغارد,CM,87
+فلوريان فيرتز,CM,87
+بيرناردو سيلفا,CM,87
+باريلا,CM,86
+فودين,CM,86
+كول بالمر,CM,86
+ماك أليستر,CM,85
+تشواميني,CM,85
+سوبوسلاي,CM,85
+غافي,CM,84
+كامافينغا,CM,84
+تشالهان أوغلو,CM,84
+مودريتش,CM,83
+مروان عطية,CM,76
+أكرم توفيق,CM,76
+عمرو السولية,CM,76
+محمد النني,CM,76
+حمدي فتحي,CM,75
+رافينيا,RW,88
+ديمبيلي,RW,88
+كفاراتسخيليا,RW,86
+لويس دياز,RW,85
+رودريغو,RW,84
+أوليسي,RW,84
+دوكو,RW,83
+رياض محرز,RW,83
+نيكو ويليامز,LW,84
+سون هيونغ مين,LW,83
+ماني,LW,83
+راشفورد,LW,82
+ليروي ساني,LW,82
+غريليش,LW,81
+لاوتارو مارتينيز,ST,87
+أوسيمين,ST,86
+ألكسندر إيساك,ST,86
+غيوكيريس,ST,86
+رونالدو,ST,86
+ليفاندوفسكي,ST,85
+ألفاريز,ST,85
+إيكيتيكي,ST,85
+واتكينز,ST,83
+داروين نونيز,ST,79
+مصطفى محمد,ST,77
+محمد شريف,ST,77`.split("\n").map(l=>{const[a,b,c]=l.split(",");return[a,b,+c]});
+const BASE=[["هالاند","ST",91],["مبابي","ST",91],["صلاح","RW",89],["فينيسيوس","LW",90],["بيلينغهام","CM",90],["رودري","CM",89],["دي بروين","CM",88],["ساكا","RW",87],["لامين يامال","RW",86],["كين","ST",90],["فان دايك","CB",88],["روبن دياس","CB",86],["سالو","CB",84],["أليسون","GK",89],["كورتوا","GK",90],["ألكسندر أرنولد","RB",86],["هاكيمي","RB",85],["ثيو هرنانديز","LB",84],["ديفيس","LB",83],["مرموش","ST",82],["محمد صلاح","RW",89],["أبو علي","ST",78],["الشناوي","GK",77],["بن شرقي","RW",76],["عبد المنعم","CB",74],["زيزو","LW",77],["إمام عاشور","CM",78],["ديابي","LW",72],["ريان آيت","LB",70],["لاعب ناشئ 1","CM",62],["لاعب ناشئ 2","CB",60],["لاعب ناشئ 3","ST",61]].concat(EXTRA);
+const ICO={"الدوري الإنجليزي":"🏴","الدوري الإسباني":"🇪🇸","الدوري المصري":"🇪🇬","دوري أبطال أوروبا":"⭐","دوري أبطال أفريقيا":"🌍","الدوري الأمريكي":"🇺🇸"},NAMES={},ONL=new Set(),BUD=700,PRZ=[800,500,300];
+let U=null,DB=null,club=null,tab="lg",lgs=localStorage,lg="الدوري الإنجليزي",cur=null,act=0,tt="",mq="",claiming=false,wt=null;
+try{cur=lgs.getItem("lgcur")}catch(e){}
 const mem=k=>{try{return JSON.parse(lgs.getItem(k))}catch(e){return null}};
-const tabs=[["lg","الدوريات"],["cl","ناديي"],["mk","السوق"],["on","دوري أونلاين"]];
+const arr=x=>Array.isArray(x)?x:Object.values(x||{});
+const pickRand=a=>a[Math.floor(Math.random()*a.length)];
+const H=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+/* ===== اللاعبين: حقيقيين + ناشئين، والتقييم الابتدائي أقل ويتطور بفلوس ===== */
+const NOT=new Set(["محمد صلاح","سالو","لاعب ناشئ 1","لاعب ناشئ 2","لاعب ناشئ 3"]);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const FN="أحمد محمد محمود مصطفى عمر علي حسن حسين خالد كريم ياسر تامر رامي هاني سامي وليد طارق شريف إبراهيم يوسف زياد آدم مروان بلال فارس ماجد نبيل سعيد جمال هشام عصام ناصر رضا صلاح أنس إسلام باسم عماد مازن ليث".split(" "),
+LN="منصور فتحي عادل حجازي زيدان رمزي بدر الشاذلي السيد حمدي الدسوقي سليم نصر فوزي البنا رشاد العربي كامل مختار سالم الجمل شحاتة الطحان فهمي صبري المصري الحداد الجندي عامر قاسم النجار خليل زكي عزت الكومي غانم درويش مراد".split(" ");
+const real=BASE.filter(p=>!NOT.has(p[0])),gen=[],used=new Set(real.map(p=>p[0])),rr=rng(20261213);
+Object.entries({GK:20,CB:50,RB:22,LB:22,CM:55,RW:24,LW:20,ST:40}).forEach(([k,c])=>{for(let i=0;i<c;i++){let n;do{n=FN[Math.floor(rr()*FN.length)]+" "+LN[Math.floor(rr()*LN.length)]}while(used.has(n));used.add(n);gen.push([n,k,56+Math.floor(rr()*25)])}});
+const rr2=rng(777);Object.entries({GK:20,CB:40,RB:25,LB:25,CM:45,RW:30,LW:30,ST:35}).forEach(([k,c])=>{for(let i=0;i<c;i++){let n;do{n=FN[Math.floor(rr2()*FN.length)]+" "+LN[Math.floor(rr2()*LN.length)]}while(used.has(n));used.add(n);gen.push([n,k,56+Math.floor(rr2()*25)])}});
+const PL=real.concat(gen).map((p,i)=>({id:i,n:p[0],p:p[1],r0:p[2],st:Math.max(42,Math.round(p[2]*.8-2)),real:i<real.length}));
+const POSN={GK:"حارس",CB:"قلب دفاع",RB:"ظهير أيمن",LB:"ظهير أيسر",CM:"وسط",RW:"جناح أيمن",LW:"جناح أيسر",ST:"مهاجم"};
+const SLT=[["GK","حارس",["GK"],50,90],["LB","ظهير أيسر",["LB"],12,70],["CB","قلب دفاع",["CB"],37,73],["CB","قلب دفاع",["CB"],63,73],["RB","ظهير أيمن",["RB"],88,70],["LM","جناح أيسر",["LW","CM"],12,45],["CM","وسط",["CM"],37,50],["CM","وسط",["CM"],63,50],["RM","جناح أيمن",["RW","CM"],88,45],["ST","مهاجم",["ST","RW","LW"],34,17],["ST","مهاجم",["ST","RW","LW"],66,17]];
+const price=p=>Math.round((p.st-40)**1.8/3)+3;
+const er=(c,id)=>PL[id].st+((c.up||{})[id]||0);
+const upc=(c,id)=>Math.round((er(c,id)+1-40)**1.6/5);
+const slotPen=(i,p)=>{const ex={LM:"LW",RM:"RW"}[SLT[i][0]]||SLT[i][0];return p.p==ex?0:2};
+const rating=c=>{if(!c||c.xi.some(x=>x==null))return 0;return Math.round(c.xi.reduce((s,id,i)=>s+er(c,id)-slotPen(i,PL[id]),0)/11)};
+const fixClub=c=>{if(!c)return null;if(!c.xi)return{n:c.n,col:c.col,lg:c.lg,xi:Array(11).fill(null),up:{},paid:{},rs:{},money:BUD};c.xi=Array.from({length:11},(_,i)=>c.xi[i]!=null?c.xi[i]:null);c.up=c.up||{};c.paid=c.paid||{};c.rs=c.rs||{};if(typeof c.money!="number")c.money=BUD;return c};
+const LOGOS="🦅 🦁 🐺 ⚡ 👑 🔥 🐉 ⭐ 🦈 🐯 🐻 🦊 🐍 🦂 🦉 🐎 🐂 🦏 🐘 🦌 🐊 🦖 🐆 🦍 ⚔️ 🏆 💎 🌙 ☀️ 🌪️ ❄️ 🌋 🏹 🗡️ 🚀 🎯 💥 🧿 🔱 ⚓ 🦄 🐲 🦋 🐬 🐙 🦇 🐗 🐃 🦬 🐕 🦚 🦜 🐅 🔰 🌟 💫 🪐 🌊 🍀 🛡️ 🦎 🐢 🦒".split(" ");
+const tabs=[["lg","الدوريات"],["cl","ناديي"],["on","دوري أونلاين"]];
 function nav(){$("#nav").innerHTML=tabs.map(t=>`<button class="${t[0]==tab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");$("#nav").onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;draw()}}}
-const rating=c=>{const a=c.sq.map(i=>PL[i].r).sort((x,y)=>y-x).slice(0,11);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
-const spent=c=>c.sq.reduce((s,i)=>s+PL[i].pr,0);
 const lo=c=>`<div class="logo" style="background:${esc(c.col)}">${esc(c.lg)}</div>`;
-async function save(){mem("x");lgs.setItem("club",JSON.stringify(club));try{if(DB&&U)await DB.doc("data/users/"+U+"/club").set(club)}catch(e){}}
-function draw(){nav();({lg:vLg,cl:vCl,mk:vMk,on:vOn})[tab]()}
+async function save(){lgs.setItem("club",JSON.stringify(club));try{if(DB&&U)await DB.doc("data/users/"+U+"/club").set(club)}catch(e){}}
+function draw(){nav();({lg:vLg,cl:vCl,on:vOn})[tab]()}
 function vLg(){const d=LG[lg];$("#m").innerHTML=`<div class="c mu">⚠️ البيانات هنا نموذجية للعرض. النتائج الحقيقية اللحظية تحتاج مصدر بيانات (API) متصل بسيرفر.</div><div class="ch" id="ls">${Object.keys(LG).map(k=>`<button class="${k==lg?"on":""}" data-l="${k}">${ICO[k]||"🏆"} ${k}</button>`).join("")}</div>
 <div class="c"><h3>الترتيب</h3><table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>نقاط</th></tr>${d.t.map((t,i)=>`<tr><td>${i+1}</td><td>${t[0]}</td><td>${t[1]}</td><td><b>${t[2]}</b></td></tr>`).join("")}</table></div>
 <div class="c"><h3>الهدافين</h3>${d.s.map((s,i)=>`<div class="pl"><span>${i+1}. ${s[0]}</span><b>${s[1]} هدف</b></div>`).join("")}</div>`;$("#ls").onclick=e=>{if(e.target.dataset.l){lg=e.target.dataset.l;vLg()}}}
-function vCl(){if(!club){$("#m").innerHTML=`<div class="c"><h3>أنشئ ناديك</h3><input id="n" placeholder="اسم النادي" maxlength="24"><div class="row">لون الشعار <input id="co" type="color" value="#6c3df0" style="width:60px"></div><select id="lo">${["🦅","🦁","🐺","⚡","👑","🔥","🐉","⭐"].map(x=>`<option>${x}</option>`).join("")}</select><button class="p" id="go">إنشاء (ميزانية ${BUD}م)</button></div>`;
-$("#go").onclick=()=>{const n=$("#n").value.trim();if(!n)return;club={n,col:$("#co").value,lg:$("#lo").value,sq:[]};save();tab="mk";draw()};return}
-const r=rating(club);$("#m").innerHTML=`<div class="c row">${lo(club)}<div><b>${esc(club.n)}</b><div class="mu">قوة الفريق ${r} • المتبقي ${BUD-spent(club)}م • ${club.sq.length} لاعب</div></div></div><div class="c"><h3>التشكيلة</h3>${club.sq.length?club.sq.map(i=>`<div class="pl"><span><span class="rt">${PL[i].r}</span>${PL[i].n} <span class="mu">${PL[i].p}</span></span><button data-s="${i}">بيع +${PL[i].pr}م</button></div>`).join(""):'<div class="mu">فاضية، روح السوق</div>'}</div>`;
-$("#m").onclick=e=>{const s=e.target.dataset.s;if(s!=null){club.sq=club.sq.filter(x=>x!=s);save();vCl()}}}
-function vMk(){if(!club){tab="cl";return draw()}const left=BUD-spent(club);$("#m").innerHTML=`<div class="c">💰 المتبقي: <b>${left}م</b> — كل ما زادت قوة اللاعب زاد سعره</div><div class="c">${[...PL].sort((a,b)=>b.r-a.r).map(p=>`<div class="pl"><span><span class="rt">${p.r}</span>${p.n} <span class="mu">${p.p}</span></span>${club.sq.includes(p.id)?'<span class="mu">مملوك</span>':`<button data-b="${p.id}" ${p.pr>left?"disabled":""}>شراء ${p.pr}م</button>`}</div>`).join("")}</div>`;
-$("#m").onclick=e=>{const b=e.target.dataset.b;if(b!=null){club.sq.push(+b);save();vMk()}}}
-// matches
+
+function createView(){let lgi=LOGOS[0];
+$("#m").innerHTML=`<div class="c"><h3>أنشئ ناديك</h3><input id="n" placeholder="اسم النادي" maxlength="24"><div class="row" style="margin:6px 0">لون الشعار <input id="co" type="color" value="#6c3df0" style="width:60px"></div><div class="mu">اختار الشعار (${LOGOS.length} شعار)</div><div class="lg9" id="lgs">${LOGOS.map((x,i)=>`<button data-l="${i}" class="${i==0?"on":""}">${x}</button>`).join("")}</div><button class="p" id="go" style="margin-top:10px">إنشاء (فلوس ${BUD}م)</button></div>`;
+$("#lgs").onclick=e=>{const b=e.target.closest("[data-l]");if(b){lgi=LOGOS[+b.dataset.l];[...$("#lgs").children].forEach(x=>x.classList.toggle("on",x==b))}};
+$("#go").onclick=()=>{const n=$("#n").value.trim();if(!n)return;club={n,col:$("#co").value,lg:lgi,xi:Array(11).fill(null),up:{},paid:{},rs:{},money:BUD};act=0;tt="";save();vCl()}}
+function vCl(){if(!club)return createView();club.rs=club.rs||{};
+const r=rating(club),cp=club.xi[act],S=SLT[act],rsv=club.rs["s"+act];
+$("#m").innerHTML=`<div class="c row">${lo(club)}<div><b>${esc(club.n)}</b><div class="mu">تشكيلة 4-4-2 • قوة الفريق ${r||"— (كمّل الـ11 لاعب)"} • فلوسك <b style="color:var(--ac)">${club.money}م</b></div></div></div><div id="of"></div><div id="pitch">${SLT.map((s,i)=>{const id=club.xi[i],rv=club.rs["s"+i];return`<button class="sl ${i==act?"on":""}" data-i="${i}" style="left:${s[3]}%;top:${s[4]}%"><span class="cr">${id!=null?er(club,id):(rv?"⏳":"+")}</span><span class="nm">${id!=null?esc(PL[id].n.split(" ").pop()):(rv?esc(PL[rv.pid].n.split(" ").pop()):s[1])}</span></button>`}).join("")}</div><div class="c" id="tt" style="${tt?"":"display:none"}">${tt}</div><div class="c" id="pk"></div>`;
+$("#pitch").onclick=e=>{const b=e.target.closest("[data-i]");if(b){act=+b.dataset.i;tt="";neg=null;vCl()}};
+$("#of").onclick=e=>{const d=e.target.dataset;if(d.y)return answerOffer(d.y,true);if(d.no)return answerOffer(d.no,false)};
+const rof=()=>{const el=document.getElementById("of");if(!el)return;const list=Object.entries(OFF).filter(([k,x])=>x&&x.to==U&&x.st=="p"&&club.xi.includes(x.pid));
+el.innerHTML=list.length?`<div class="c" style="border-color:var(--ac)"><h3>📨 عروض على لاعيبتك</h3>${list.map(([k,x])=>`<div class="pl"><span>${esc(NAMES[x.from]||"لاعب")} عايز يشتري <b>${esc(PL[x.pid].n)}</b> بـ <b>${x.amt}م</b></span><span><button data-y="${k}">✅ موافقة</button> <button data-no="${k}">❌ رفض</button></span></div>`).join("")}</div>`:""};
+loadOff().then(async()=>{if(tab!="cl")return;const ids=[...new Set(Object.values(OFF).filter(x=>x&&x.to==U&&x.st=="p").map(x=>x.from))].filter(i=>NAMES[i]==null);if(ids.length)await nm(ids);rof()});
+if(Object.keys(club.rs).length)settle();
+if(rsv){$("#pk").innerHTML=`<div class="pl"><span>⏳ عرض قيد الانتظار على <b>${esc(PL[rsv.pid].n)}</b> بمبلغ ${rsv.amt}م</span><button data-c="1">إلغاء العرض</button></div><div class="mu">الفلوس محجوزة لحد ما صاحب اللاعب يرد. لو رفض هترجعلك فلوسك.</div>`;
+$("#pk").onclick=e=>{if(e.target.dataset.c!=null)return cancelOffer(act)};return}
+$("#pk").innerHTML=(cp!=null?`<div class="pl"><span><b>${esc(PL[cp].n)}</b> <span class="mu">${POSN[PL[cp].p]} • ${er(club,cp)} / ${PL[cp].r0}</span></span><span><button data-u="1">${er(club,cp)>=PL[cp].r0?"أقصى مستوى":"تطوير +1 • "+upc(club,cp)+"م"}</button> <button data-s="1">بيع +${Math.round((club.paid[cp]||0)*.8)}م</button></span></div>`:"")+`<h3 style="margin-top:8px">اختار ${S[1]}</h3><input id="sq" placeholder="🔍 ابحث بالاسم" value="${esc(mq)}"><div id="pls"></div>`;
+const takenList=()=>PL.filter(p=>S[2].includes(p.p)&&OWN[p.id]&&OWN[p.id]!=U&&OWN[p.id]!="x"&&(!mq||p.n.includes(mq))).sort((a,b)=>b.st-a.st).slice(0,20);
+const rl=()=>{const el=document.getElementById("pls");if(!el)return;const used=new Set(club.xi.filter(x=>x!=null));
+const all=PL.filter(p=>S[2].includes(p.p)&&!used.has(p.id)&&(!OWN[p.id]||OWN[p.id]==U)&&(!mq||p.n.includes(mq))).sort((a,b)=>b.st-a.st),tk=takenList();
+el.innerHTML=(all.slice(0,60).map(p=>`<div class="pl"><span><span class="rt">${p.st}</span>${p.n} <span class="mu">${POSN[p.p]}${p.real?"":" • ناشئ"} • حد أقصى ${p.r0}</span></span><button data-b="${p.id}">${price(p)}م</button></div>`).join("")+(all.length>60?`<div class="mu">المعروض أول 60 من ${all.length}، استخدم البحث.</div>`:"")||'<div class="mu">مفيش لاعيبة متاحين</div>')
++(tk.length?`<h3 style="margin-top:12px">🔒 محجوزين عند لاعبين تانيين (تقدر تتفاوض)</h3>`+tk.map(p=>`<div class="pl"><span><span class="rt">${p.st}</span>${p.n} <span class="mu">${POSN[p.p]} • عند ${esc(NAMES[OWN[p.id]]||"لاعب")}</span></span>${neg==p.id?"":`<button data-n="${p.id}">تفاوض</button>`}</div>${neg==p.id?`<div class="pl"><span class="mu">عرضك (السعر الأصلي ${price(p)}م):</span><span><input id="oa" type="number" value="${Math.round(price(p)*1.3)}" style="width:90px"> <button data-o="${p.id}">ابعت العرض</button> <button data-x="1">إلغاء</button></span></div>`:""}`).join(""):"")};
+rl();const sqe=document.getElementById("sq");if(sqe)sqe.oninput=e=>{mq=e.target.value.trim();rl()};
+const a0=act;loadOwn().then(async()=>{if(tab!="cl"||act!=a0)return;rl();const ids=[...new Set(takenList().map(p=>OWN[p.id]))].filter(i=>i&&NAMES[i]==null);if(ids.length){await nm(ids);if(tab=="cl"&&act==a0)rl()}});
+$("#pk").onclick=e=>{const d=e.target.dataset;
+if(d.b!=null)return buy(+d.b);
+if(d.n!=null){neg=+d.n;return rl()}
+if(d.x!=null){neg=null;return rl()}
+if(d.o!=null)return sendOffer(+d.o);
+if(d.u!=null&&cp!=null){if(er(club,cp)>=PL[cp].r0){tt="اللاعب وصل لأقصى مستوى.";return vCl()}const c=upc(club,cp);if(club.money<c){tt="⚠️ فلوسك مش كافية للتطوير: محتاج "+(c-club.money)+"م زيادة";return vCl()}club.money-=c;club.up[cp]=(club.up[cp]||0)+1;tt="⬆️ اتطوّر "+PL[cp].n+" لـ"+er(club,cp);save();return vCl()}
+if(d.s!=null&&cp!=null){club.money+=Math.round((club.paid[cp]||0)*.8);delete club.paid[cp];delete club.up[cp];release(cp);club.xi[act]=null;tt="تم البيع";save();return vCl()}}}
+/* ===== حجز اللاعبين: لاعب اتشترى ما حدش تاني يشتريه ===== */
+let OWN={},OWNT=0,busy=false;
+async function loadOwn(force){if(!DB)return;if(!force&&Date.now()-OWNT<15000)return;OWNT=Date.now();try{const s=await DB.doc("owners").get();OWN=s.exists?s.data():{}}catch(e){}}
+async function claim(id){if(!DB||!U)return"ok";
+try{const v=await DB.doc("owners/"+id).get();if(v.exists)return v.data()===U?"ok":"taken"}catch(e){return"rules"}
+try{await DB.doc("owners/"+id).set(U);return"ok"}catch(e){return"taken"}}
+function release(id){try{if(DB)DB.doc("owners/"+id).set(null).catch(()=>{})}catch(e){}}
+async function syncOwn(){if(!DB||!U||!club)return;let ch=false;
+for(let i=0;i<11;i++){const id=club.xi[i];if(id==null)continue;const r=await claim(id);
+if(r=="taken"){club.money+=club.paid[id]||0;delete club.paid[id];delete club.up[id];club.xi[i]=null;ch=true;tt="⚠️ لاعب اتشال من تشكيلتك لأن حد تاني حجزه قبلك، وانرد لك ثمنه."}else if(r=="rules")break}
+if(ch){await save();if(tab=="cl")vCl()}}
+async function buy(id){if(busy)return;busy=true;try{const a=act,p=PL[id],pr=price(p),old=club.xi[a];if((club.rs||{})["s"+a]){tt="⚠️ المركز ده فيه عرض قيد الانتظار.";return vCl()}const _o=old,refund=old!=null?Math.round((club.paid[old]||0)*.8):0;
+if(club.money+refund<pr){tt="⚠️ فلوسك مش كافية: محتاج "+(pr-club.money-refund)+"م زيادة عشان تشتري "+p.n;return vCl()}
+const c=await claim(id);
+if(c=="taken"){OWN[id]="x";tt="⚠️ "+p.n+" اتحجز من لاعب تاني";return vCl()}
+if(c=="rules"){tt="⚠️ لازم تضيف قواعد owners في Firebase الأول عشان الحجز يشتغل.";return vCl()}
+if(old!=null){club.money+=refund;delete club.paid[old];delete club.up[old];release(old)}
+club.money-=pr;club.paid[id]=pr;club.xi[a]=id;OWN[id]=U;tt="✅ اشتريت "+p.n+" وبقى محجوز ليك";const n=club.xi.findIndex(x=>x==null);if(n>-1)act=n;save();return vCl()}finally{busy=false}}
+/* ===== التفاوض على لاعب محجوز ===== */
+let OFF={},OFFT=0,neg=null;
+async function loadOff(force){if(!DB)return;if(!force&&Date.now()-OFFT<8000)return;OFFT=Date.now();try{const s=await DB.doc("offers").get();OFF=s.exists?s.data():{}}catch(e){}}
+async function sendOffer(pid,amtArg){if(busy)return;busy=true;try{const a=act,amt=Math.round(amtArg!=null?amtArg:+(document.getElementById("oa")||{}).value),owner=OWN[pid];
+if(!owner||owner==U||owner=="x"){tt="اللاعب ده مش متاح للتفاوض دلوقتي.";return vCl()}
+club.rs=club.rs||{};
+if(club.xi[a]!=null||club.rs["s"+a]){tt="⚠️ فضّي المركز الأول قبل ما تتفاوض (لازم يبقى فاضي).";return vCl()}
+if(Object.values(club.rs).some(x=>x.pid==pid)){tt="⚠️ إنت بعتّ عرض على اللاعب ده بالفعل.";return vCl()}
+if(!(amt>0)){tt="اكتب مبلغ صحيح.";return vCl()}
+if(club.money<amt){tt="⚠️ فلوسك مش كافية للعرض ده: محتاج "+(amt-club.money)+"م زيادة";return vCl()}
+const oid=pid+"_"+U;club.money-=amt;club.rs["s"+a]={pid,amt,oid};neg=null;
+await save();await DB.doc("offers/"+oid).set({pid,from:U,to:owner,amt,t:Date.now(),st:"p"});
+tt="📨 العرض اتبعت لصاحب اللاعب. فلوسك محجوزة لحد ما يرد.";return vCl()}finally{busy=false}}
+async function cancelOffer(i){const r=(club.rs||{})["s"+i];if(!r||busy)return;busy=true;try{let o=null;try{const s=await DB.doc("offers/"+r.oid).get();o=s.exists?s.data():null}catch(e){}
+if(o&&o.st=="y"){busy=false;return settle()}
+if(o)await DB.doc("offers/"+r.oid).set(null);club.money+=r.amt;delete club.rs["s"+i];tt="تم إلغاء العرض واترد لك المبلغ";await save();return vCl()}finally{busy=false}}
+async function settle(){if(!DB||!U||!club||!club.rs||busy)return;let ch=false;
+for(const k of Object.keys(club.rs)){const r=club.rs[k],i=+k.slice(1);let o=null;try{const s=await DB.doc("offers/"+r.oid).get();o=s.exists?s.data():null}catch(e){return}
+if(o&&o.st=="p")continue;
+if(o&&o.st=="y"&&club.xi[i]==null){club.xi[i]=r.pid;club.paid[r.pid]=r.amt;club.up[r.pid]=o.up||0;OWN[r.pid]=U;tt="🤝 وافق على عرضك! اشتريت "+PL[r.pid].n}
+else{club.money+=r.amt;if(o&&o.st=="y")release(r.pid);tt="❌ عرضك على "+PL[r.pid].n+" اترفض أو اتلغى، واترد لك "+r.amt+"م"}
+delete club.rs[k];ch=true;try{if(o)await DB.doc("offers/"+r.oid).set(null)}catch(e){}}
+if(ch){await save();if(tab=="cl")vCl()}}
+async function answerOffer(oid,yes){if(busy)return;busy=true;try{let o=null;try{const s=await DB.doc("offers/"+oid).get();o=s.exists?s.data():null}catch(e){}
+if(!o||o.to!=U||o.st!="p"){await loadOff(true);return vCl()}
+if(yes){const i=club.xi.indexOf(o.pid);
+if(i<0){await DB.doc("offers/"+oid).set(Object.assign({},o,{st:"n"}));tt="اللاعب مبقاش معاك، العرض اتلغى.";await loadOff(true);return vCl()}
+const up=club.up[o.pid]||0;club.money+=o.amt;delete club.paid[o.pid];delete club.up[o.pid];club.xi[i]=null;await save();
+await DB.doc("owners/"+o.pid).set(o.from);await DB.doc("offers/"+oid).set(Object.assign({},o,{st:"y",up}));
+await loadOff(true);for(const [k,x] of Object.entries(OFF)){if(k!=oid&&x&&x.pid==o.pid&&x.to==U&&x.st=="p")await DB.doc("offers/"+k).set(Object.assign({},x,{st:"n"}))}
+tt="🤝 بعت "+PL[o.pid].n+" بـ "+o.amt+"م وانضافوا لفلوسك"}
+else{await DB.doc("offers/"+oid).set(Object.assign({},o,{st:"n"}));tt="رفضت العرض. اللاعب فضل معاك."}
+await loadOff(true);return vCl()}finally{busy=false}}
+/* ===== المباريات والأحداث ===== */
 const poi=l=>{let k=0,p=1,L=Math.exp(-l);do{k++;p*=Math.random()}while(p>L);return k-1};
-function sim(a,b){const la=1.3*Math.pow(a.r/b.r,4),lb=1.1*Math.pow(b.r/a.r,4);return[poi(la),poi(lb)]}
-function table(L){const t={};Object.entries(L.mem).forEach(([id,m])=>t[id]={n:m.n,p:0,w:0,d:0,l:0,gf:0,ga:0});
-L.res.forEach(x=>{const a=t[x.a],b=t[x.b];if(!a||!b)return;a.gf+=x.g[0];a.ga+=x.g[1];b.gf+=x.g[1];b.ga+=x.g[0];if(x.g[0]>x.g[1]){a.p+=3;a.w++;b.l++}else if(x.g[0]<x.g[1]){b.p+=3;b.w++;a.l++}else{a.p++;b.p++;a.d++;b.d++}});
-return Object.values(t).sort((x,y)=>y.p-x.p||(y.gf-y.ga)-(x.gf-x.ga))}
+const mood=(id,r)=>.75+.5*((H(id+"|"+r)%1009)/1009);
+function sim(a,b,ma,mb){const fa=Math.exp((Math.random()-.5)*1.2),fb=Math.exp((Math.random()-.5)*1.2),la=1.25*Math.pow(a.r/b.r,2)*fa*ma,lb=1.05*Math.pow(b.r/a.r,2)*fb*mb;return[poi(la),poi(lb)]}
+const WT={GK:0,CB:.4,RB:.5,LB:.5,CM:1.4,RW:2.5,LW:2.5,ST:3.5};
+function evs(L,a,b,g){const out=[];[[a,g[0],0],[b,g[1],1]].forEach(([id,n,side])=>{const pl=arr(L.mem[id].x).map(i=>PL[i]).filter(Boolean);const ar=pl.length?pl:[{n:"لاعب",p:"CM"}];
+const pk=w=>{const tot=ar.reduce((t,p)=>t+w(p),0)||1;let r=Math.random()*tot;for(const p of ar){r-=w(p);if(r<=0)return p.n}return ar[0].n};
+for(let k=0;k<n;k++)out.push([1+Math.floor(Math.random()*90),"g",side,pk(p=>WT[p.p]??1)]);
+const y=Math.floor(Math.random()*4);for(let k=0;k<y;k++)out.push([3+Math.floor(Math.random()*87),"y",side,pk(p=>p.p=="GK"?.1:(p.p=="CB"||p.p=="CM"?1.5:1))]);
+if(Math.random()<.09)out.push([20+Math.floor(Math.random()*70),"r",side,pk(p=>p.p=="GK"?.1:1)])});
+return out.sort((x,y)=>x[0]-y[0])}
 function rounds(ids){const a=[...ids];if(a.length%2)a.push(null);const n=a.length,R=[];for(let r=0;r<n-1;r++){const f=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)f.push([x,y])}R.push(f);a.splice(1,0,a.pop())}return R}
+const K=(r,p)=>r+"_"+p[0]+"_"+p[1];
+const getFx=L=>arr(L.fx).map(r=>arr(r).map(p=>arr(p)));
+const resOf=L=>L.res&&!Array.isArray(L.res)?L.res:{};
+function nextR(L,fx,u){let r=+((L.p||{})[u]||0);while(r<fx.length&&!fx[r].some(p=>p[0]==u||p[1]==u))r++;return r}
+const meInfo=()=>({n:club.n,col:club.col,lg:club.lg,r:rating(club),x:club.xi.slice()});
+function table(L,res){const t={};Object.keys(L.mem).forEach(id=>t[id]={id,n:L.mem[id].n,lg:L.mem[id].lg,pl:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+Object.values(res).forEach(x=>{const a=t[x.a],b=t[x.b];if(!a||!b)return;const g0=x.g[0],g1=x.g[1];a.pl++;b.pl++;a.gf+=g0;a.ga+=g1;b.gf+=g1;b.ga+=g0;if(g0>g1){a.pts+=3;a.w++;b.l++}else if(g0<g1){b.pts+=3;b.w++;a.l++}else{a.pts++;b.pts++;a.d++;b.d++}});
+return Object.values(t).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf)}
 const lref=c=>DB.doc("leagues/"+c);
 async function vOn(){if(!club){tab="cl";return draw()}if(!DB||!U){$("#m").innerHTML=`<div class="c"><h3>🔒 سجّل دخول عشان تلعب أونلاين</h3><div class="mu">الدوريات أونلاين بس. الدخول بيتم بحساب Claude (إيميل أو جوجل أو أبل)، وافتح اللينك وانت مسجّل دخول.</div></div>`;return}
-$("#m").innerHTML=`<div class="c"><h3>أنشئ دوري</h3><input id="ln" placeholder="اسم الدوري"><button class="p" id="mk">إنشاء</button></div><div class="c"><h3>انضم بكود</h3><input id="lc" placeholder="الكود" maxlength="6"><button id="jn">انضمام</button></div><div id="L"></div>`;
-$("#mk").onclick=async()=>{const n=$("#ln").value.trim();if(!n)return;const code=Math.random().toString(36).slice(2,7).toUpperCase();await lref(code).set({n,o:U,mem:{[U]:{n:club.n,col:club.col,lg:club.lg,r:rating(club)}},res:[],rd:0});cur=code;show()};
-$("#jn").onclick=async()=>{const code=$("#lc").value.trim().toUpperCase(),s=await lref(code).get();if(!s.exists)return alert2("كود غلط");const d=s.data();await lref(code).set({...d,mem:{...d.mem,[U]:{n:club.n,col:club.col,lg:club.lg,r:rating(club)}}});cur=code;show()};
+$("#m").innerHTML=`<div class="c"><h3>أنشئ دوري</h3><input id="ln" placeholder="اسم الدوري"><div class="mu">كل فريق يلعب كل فريق كام مرة؟</div><select id="cy">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n} ${n==1?"مرة":"مرات"}</option>`).join("")}</select><div class="mu">الدوري بيبدأ لما يبقى فيه 8 أندية على الأقل (والحد الأقصى 16). كل نادي بيلعب ماتش واحد كل 24 ساعة.</div><button class="p" id="mk">إنشاء</button></div><div class="c"><h3>انضم بكود</h3><input id="lc" placeholder="الكود" maxlength="6"><button id="jn">انضمام</button></div><div id="L"></div>`;
+$("#mk").onclick=async()=>{const n=$("#ln").value.trim();if(!n)return;if(!rating(club))return alert2("⚠️ كمّل تشكيلتك (11 لاعب) الأول من تبويب ناديي.");const code=Math.random().toString(36).slice(2,7).toUpperCase();await lref(code).set({n,o:U,mem:{[U]:meInfo()},cy:+$("#cy").value,st:0});cur=code;lgs.setItem("lgcur",code);show()};
+$("#jn").onclick=async()=>{if(!rating(club))return alert2("⚠️ كمّل تشكيلتك (11 لاعب) الأول من تبويب ناديي.");const code=$("#lc").value.trim().toUpperCase(),s=await lref(code).get();if(!s.exists)return alert2("كود غلط");const d=s.data(),mm=d.mem||{};
+if(!mm[U]){if(d.st)return alert2("الدوري بدأ بالفعل ومينفعش حد ينضم دلوقتي");if(Object.keys(mm).length>=16)return alert2("الدوري اتملى (16 نادي)");await DB.doc("leagues/"+code+"/mem/"+U).set(meInfo())}cur=code;lgs.setItem("lgcur",code);show()};
 if(cur)show()}
-function alert2(t){$("#L").innerHTML=`<div class="c">${t}</div>`}
-async function nm(ids){try{const u=await claude.use("user"),p=await u.profiles(ids);ids.forEach(i=>NAMES[i]=(p[i]&&p[i].name)||"لاعب")}catch(e){}}
-async function show(){const s=await lref(cur).get();if(!s.exists)return;const L=s.data(),ids=Object.keys(L.mem),R=rounds(ids),me=L.o==U,tb=table(L);await nm(ids);
-$("#L").innerHTML=`<div class="c"><h3>${esc(L.n)}</h3><div class="mu">الكود للأصحاب: <b>${cur}</b> • الجولة ${L.rd}/${R.length}</div>
-<h3 style="margin-top:10px">اللاعبين (${ids.length}) • أونلاين الآن ${ids.filter(i=>ONL.has(i)).length}</h3>${ids.map(i=>`<div class="pl"><span><span class="dot ${ONL.has(i)?"on":""}"></span>${esc(NAMES[i]||"لاعب")}${i==L.o?" 👑":""} <span class="mu">— ${esc(L.mem[i].n)}</span></span><span class="rt">${L.mem[i].r}</span></div>`).join("")}
-<table><tr><th>#</th><th>الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>ن</th></tr>${tb.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.n)}</td><td>${t.w+t.d+t.l}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td><b>${t.p}</b></td></tr>`).join("")}</table>
-${me&&L.rd<R.length&&R.length?'<button class="p" id="pr" style="margin-top:8px">⚽ العب الجولة التالية</button>':""}<button id="rf">تحديث</button></div>
-<div class="c"><h3>آخر النتائج</h3>${L.res.slice(-8).reverse().map(x=>`<div class="pl"><span>${esc(L.mem[x.a].n)}</span><span class="sc">${x.g[0]} - ${x.g[1]}</span><span>${esc(L.mem[x.b].n)}</span></div>`).join("")||'<div class="mu">لسه</div>'}</div>`;
-$("#rf").onclick=show;clearTimeout(window._t);window._t=setTimeout(()=>{if(tab=="on"&&cur)show()},6000);const pr=$("#pr");if(pr)pr.onclick=async()=>{R[L.rd].forEach(([a,b])=>L.res.push({a,b,g:sim(L.mem[a],L.mem[b])}));L.rd++;await lref(cur).set(L);show()}}
-(async()=>{club=mem("club");draw();
+function alert2(t){const e=$("#L");if(e)e.innerHTML=`<div class="c">${t}</div>`}
+async function nm(ids){try{const u=await claude.use("user"),p=await u.profiles(ids);ids.forEach(i=>NAMES[i]=(p[i]&&p[i].name)||"")}catch(e){}}
+async function startLg(){const s=await lref(cur).get(),L=s.data(),ids=Object.keys(L.mem||{});if(L.o!=U||L.st)return;if(ids.length<8||ids.length>16)return alert2("لازم يبقى فيه من 8 لـ16 نادي.");
+let fx=[];for(let k=0;k<(L.cy||1);k++){const sh=[...ids].sort(()=>Math.random()-.5);fx=fx.concat(rounds(sh).sort(()=>Math.random()-.5))}
+await DB.doc("leagues/"+cur+"/fx").set(fx);await DB.doc("leagues/"+cur+"/st").set(Date.now());show()}
+async function playMine(){const s=await lref(cur).get(),L=s.data();L.mem=L.mem||{};const fx=getFx(L),r=nextR(L,fx,U);if(r>=fx.length)return show();
+if(Date.now()<+((L.nx||{})[U]||0))return show();
+const pr=fx[r].find(p=>p[0]==U||p[1]==U),key=K(r,pr),mine=meInfo();L.mem[U]=mine;await DB.doc("leagues/"+cur+"/mem/"+U).set(mine);
+const res=resOf(L);let m=res[key];
+if(!m){const A=L.mem[pr[0]],B=L.mem[pr[1]],g=sim(A,B,mood(pr[0],r),mood(pr[1],r));m={a:pr[0],b:pr[1],g,e:evs(L,pr[0],pr[1],g),by:U,r,t:Date.now()};await DB.doc("leagues/"+cur+"/res/"+key).set(m)}
+await DB.doc("leagues/"+cur+"/p/"+U).set(r+1);await DB.doc("leagues/"+cur+"/nx/"+U).set(Date.now()+864e5);
+L.res=Object.assign({},res,{[key]:m});window._L=L;replay(L,m)}
+async function show(){if(!cur||!DB||tab!="on")return;const el=$("#L");if(!el)return;
+let s;try{s=await lref(cur).get()}catch(e){return alert2("تعذّر الاتصال بالدوري")}
+if(!s.exists)return alert2("الدوري ده مش موجود. اتأكد من الكود.");
+const L=s.data();L.mem=L.mem||{};window._L=L;const ids=Object.keys(L.mem);await nm(ids);
+const logo=id=>`<span class="rt" style="background:${esc(L.mem[id].col)};color:#fff">${esc(L.mem[id].lg)}</span>`,who=id=>esc(L.mem[id].n)+(NAMES[id]?` <span class="mu">(${esc(NAMES[id])})</span>`:"");
+let h=`<div class="c"><h3>${esc(L.n)}</h3><div class="mu">الكود للأصحاب: <b>${cur}</b> • ${ids.length} / 16 نادي</div></div>`;
+if(!L.st){
+h+=`<div class="c"><h3>الأندية المنضمة</h3>${ids.map(i=>`<div class="pl"><span>${logo(i)}${who(i)}${i==L.o?" 👑":""}</span><span class="mu">قوة ${L.mem[i].r}</span></div>`).join("")}</div>`;
+h+=L.o==U?`<div class="c"><button class="p" id="sg" ${ids.length>=8&&ids.length<=16?"":"disabled"}>▶ ابدأ الدوري</button><div class="mu">${ids.length<8?"لازم 8 أندية على الأقل عشان الدوري يبدأ (ناقص "+(8-ids.length)+").":"جاهز للبدء. بعد البدء محدش يقدر ينضم."}</div></div>`:`<div class="c mu">في انتظار صاحب الدوري يبدأه (لازم 8 أندية على الأقل).</div>`}
+else{
+const fx=getFx(L),res=resOf(L),total=fx.length,pairs=fx.reduce((a,r)=>a+r.length,0),played=Object.keys(res).length,done=pairs>0&&played>=pairs,me=ids.includes(U),tb=table(L,res);
+if(me){const r=nextR(L,fx,U);
+if(r>=total)h+=`<div class="c">✅ خلّصت كل ماتشاتك.${done?"":" في انتظار باقي الأندية."}</div>`;
+else{const pr=fx[r].find(p=>p[0]==U||p[1]==U),opp=pr[0]==U?pr[1]:pr[0],nx=+((L.nx||{})[U]||0),open=Date.now()>=nx;
+h+=`<div class="c" style="border-color:var(--ac)"><h3>ماتشك الجاي (${r+1} من ${total})</h3><div style="font-size:17px;font-weight:800">${esc(L.mem[U].n)} ضد ${who(opp)}</div>`+(open?`<button class="p" id="pm" style="margin-top:8px">▶ ادخل الماتش (حوالي 12 ثانية)</button>`:`<div class="mu" style="margin-top:6px">الماتش الجاي بيفتح بعد: <b id="cd" data-t="${nx}"></b></div>`)+`</div>`}}
+if(done){const w=tb[0];h+=`<div class="c">🏆 انتهى الدوري. البطل: <b>${esc(w.n)}</b></div>`;const rk=tb.findIndex(t=>t.id==U);
+if(me&&rk>=0&&rk<3&&!(L.cl&&L.cl[U])&&!claiming){claiming=true;try{club.money+=PRZ[rk];await save();await DB.doc("leagues/"+cur+"/cl/"+U).set(1);h+=`<div class="c" style="border-color:var(--ac)">🎉 مركزك ${rk+1}! كسبت ${PRZ[rk]}م وانضافوا لفلوسك.</div>`}catch(e){}claiming=false}}
+if(me)h+=`<div class="c"><h3>🎲 جدولك بعد القرعة</h3>`+fx.map((r,i)=>{const pr=r.find(p=>p[0]==U||p[1]==U);if(!pr)return`<div class="pl"><span>الجولة ${i+1}</span><span class="mu">راحة</span></div>`;const o=pr[0]==U?pr[1]:pr[0],k=K(i,pr),m=res[k];
+return`<div class="pl fx" ${m?`data-w="${k}"`:""} style="animation-delay:${Math.min(i,20)*.05}s${m?";cursor:pointer":""}"><span>${i+1}. ${esc(L.mem[o].n)}</span><span>${m?'<b>'+(pr[0]==U?m.g[0]+" - "+m.g[1]:m.g[1]+" - "+m.g[0])+'</b> ▶':'<span class="mu">لسه</span>'}</span></div>`}).join("")+`</div>`;
+h+=`<div class="c"><h3>الترتيب</h3><table><tr><th>#</th><th>الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>ن</th></tr>${tb.map((t,i)=>`<tr${t.id==U?' style="color:var(--ac)"':""}><td>${i+1}</td><td>${esc(t.lg)} ${esc(t.n)}</td><td>${t.pl}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf-t.ga}</td><td><b>${t.pts}</b></td></tr>`).join("")}</table></div>`;
+const rec=Object.entries(res).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,10);
+h+=`<div class="c"><h3>آخر النتائج <span class="mu">(اضغط تشوف الماتش)</span></h3>${rec.map(([k,x])=>`<div class="pl" data-w="${k}" style="cursor:pointer"><span>${esc(L.mem[x.a].n)}</span><span class="sc">${x.g[0]} - ${x.g[1]}</span><span>${esc(L.mem[x.b].n)}</span><span>▶</span></div>`).join("")||'<div class="mu">لسه</div>'}</div>`}
+el.innerHTML=h;
+el.onclick=e=>{const w=e.target.closest("[data-w]");if(w){const m=resOf(window._L)[w.dataset.w];if(m)replay(window._L,m)}};
+const sg=$("#sg");if(sg)sg.onclick=startLg;const pm=$("#pm");if(pm)pm.onclick=playMine;tick()}
+function closeMv(){clearInterval(wt);document.getElementById("mv").classList.add("hide");if(tab=="on"&&cur)show()}
+const FILL=["🔥 فرصة خطيرة لـ{p}!","🧤 تصدي رائع من الحارس","🚩 ركنية لصالح {t}","⚡ هجمة مرتدة سريعة من {t}","🎯 تسديدة قوية من {p} تعدّي العارضة","💪 {t} بيضغط بقوة","🙌 الجمهور بيشجّع بقوة","🏃 انطلاقة جميلة من {p}"];
+function replay(L,m){window._M=m;const A=L.mem[m.a],B=L.mem[m.b],ev=arr(m.e).map(arr),mv=document.getElementById("mv");clearInterval(wt);mv.classList.remove("hide");
+const side=sd=>{const x=arr((sd?B:A).x).map(i=>PL[i]).filter(Boolean);return x.length?x:[{n:"لاعب",p:"CM"}]};
+const fl=[[0,"c",0,"🏁 صافرة البداية"],[45,"c",0,"⏸ نهاية الشوط الأول"],[46,"c",0,"▶ بداية الشوط الثاني"],[90,"c",0,"🏁 نهاية الماتش"]];
+for(let k=0;k<6;k++){const sd=Math.floor(Math.random()*2);fl.push([4+Math.floor(Math.random()*82),"c",sd,pickRand(FILL).replace("{p}",pickRand(side(sd)).n).replace("{t}",(sd?B:A).n)])}
+const all=ev.concat(fl).sort((x,y)=>x[0]-y[0]);
+mv.querySelector("#mvb").innerHTML=`<h3 style="text-align:center">${esc(A.lg)} ${esc(A.n)} <span class="sc" id="msc">0 - 0</span> ${esc(B.n)} ${esc(B.lg)}</h3><div class="mu" style="text-align:center" id="mck">الدقيقة 0</div><div class="bar"><i id="mbr" style="width:0"></i></div><div id="mf"></div><div id="mend"></div>`;
+const sc=document.getElementById("msc"),ck=document.getElementById("mck"),br=document.getElementById("mbr"),fd=document.getElementById("mf"),en=document.getElementById("mend"),ic={g:"⚽ جووول! ",y:"🟨 ",r:"🟥 ",c:""};
+const sum=(sd,nm)=>{const g={},y=[],r=[];ev.filter(e=>e[2]==sd).forEach(e=>{if(e[1]=="g")g[e[3]]=(g[e[3]]||0)+1;else if(e[1]=="y")y.push(e[3]);else r.push(e[3])});return`<div class="c"><b>${esc(nm)}</b><div class="mu">⚽ ${Object.entries(g).map(([k,v])=>esc(k)+(v>1?" ×"+v:"")).join("، ")||"—"}</div><div class="mu">🟨 ${y.map(esc).join("، ")||"—"}</div><div class="mu">🟥 ${r.map(esc).join("، ")||"—"}</div></div>`};
+let min=0,ei=0,sa=0,sb=0;
+wt=setInterval(()=>{min=Math.min(90,min+.75);
+while(ei<all.length&&all[ei][0]<=min){const e=all[ei++];if(e[1]=="g"){e[2]?sb++:sa++}fd.insertAdjacentHTML("afterbegin",`<div class="pl fx"><span>${e[0]}'</span><span>${ic[e[1]]}${esc(e[3])}</span><span class="mu">${e[1]=="c"?"":esc(e[2]?B.n:A.n)}</span></div>`)}
+sc.textContent=sa+" - "+sb;ck.textContent="الدقيقة "+Math.round(min);br.style.width=(min/90*100)+"%";
+if(min>=90){clearInterval(wt);en.innerHTML=(ev.length?sum(0,A.n)+sum(1,B.n):'<div class="mu">ماتش من غير أحداث.</div>')+`<button class="p" onclick="replay(window._L,window._M)">🔁 إعادة</button>`}},100)}
+function tick(){const e=document.getElementById("cd");if(!e)return;const t=+e.dataset.t-Date.now();if(t<=0){if(!e.dataset.d){e.dataset.d=1;show()}return}const f=n=>String(n).padStart(2,"0");e.textContent=f(Math.floor(t/36e5))+":"+f(Math.floor(t%36e5/6e4))+":"+f(Math.floor(t%6e4/1e3))}
+setInterval(tick,1000);
+setInterval(()=>{if(tab=="on"&&cur&&document.getElementById("mv").classList.contains("hide"))show()},20000);
+(async()=>{club=fixClub(mem("club"));draw();
 try{const u=await claude.use("user");if(u){U=await u.id();const me=await u.me();if(me&&me.name)$("#me").textContent="👤 "+me.name}const d=await claude.use("db");if(d)DB=d}catch(e){}
-try{const rm=await claude.use("room");if(rm){rm.presence({uid:U});rm.onPeers(c=>{ONL.clear();c.peers.forEach(q=>{const i=q.by||(q.sender&&q.sender.by)||(q.presence&&q.presence.uid);if(i)ONL.add(i)});if(tab=="on"&&cur)show()})}}catch(e){}
-if(tab=="on")draw();
-try{if(DB&&U&&!club){const s=await DB.doc("data/users/"+U+"/club").get();if(s.exists){club=s.data();draw()}}}catch(e){}})();
+try{const rm=await claude.use("room");if(rm){rm.presence({uid:U});rm.onPeers(c=>{ONL.clear();c.peers.forEach(q=>{const i=q.by||(q.sender&&q.sender.by)||(q.presence&&q.presence.uid);if(i)ONL.add(i)})})}}catch(e){}
+try{if(DB&&U&&!club){const s=await DB.doc("data/users/"+U+"/club").get();if(s.exists){club=fixClub(s.data());draw()}}}catch(e){}
+await syncOwn();if(tab=="on")draw()})();
+
 </script></body></html>
