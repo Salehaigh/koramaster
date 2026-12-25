@@ -32617,6 +32617,24 @@ async function loadTransferLog(limit = 40) {
 }
 var SPONSOR_CATALOG = [
 	{
+		id: "sp_local_cafe",
+		name: "مؤسسة الكرة الذهبية المحلية",
+		tier: "local",
+		perMatchIncome: 4,
+		seasonBonus: 14,
+		minReputation: 10,
+		penaltyIfLowRep: 1
+	},
+	{
+		id: "sp_local_sports",
+		name: "متجر النجوم للمعدات الرياضية",
+		tier: "local",
+		perMatchIncome: 5,
+		seasonBonus: 18,
+		minReputation: 15,
+		penaltyIfLowRep: 1
+	},
+	{
 		id: "sp_local_energy",
 		name: "شركة النخبة للطاقة",
 		tier: "local",
@@ -32624,6 +32642,24 @@ var SPONSOR_CATALOG = [
 		seasonBonus: 25,
 		minReputation: 20,
 		penaltyIfLowRep: 2
+	},
+	{
+		id: "sp_local_telecom",
+		name: "شبكة اتصالات المدينة",
+		tier: "local",
+		perMatchIncome: 8,
+		seasonBonus: 32,
+		minReputation: 32,
+		penaltyIfLowRep: 2
+	},
+	{
+		id: "sp_regional_media",
+		name: "شبكة البث الكروي الإقليمية",
+		tier: "regional",
+		perMatchIncome: 10,
+		seasonBonus: 42,
+		minReputation: 40,
+		penaltyIfLowRep: 3
 	},
 	{
 		id: "sp_regional_air",
@@ -32644,6 +32680,15 @@ var SPONSOR_CATALOG = [
 		penaltyIfLowRep: 5
 	},
 	{
+		id: "sp_regional_motors",
+		name: "مجموعة الأفق للسيارات",
+		tier: "regional",
+		perMatchIncome: 16,
+		seasonBonus: 82,
+		minReputation: 64,
+		penaltyIfLowRep: 5
+	},
+	{
 		id: "sp_global_tech",
 		name: "مجموعة غلوبال تيك الرياضية",
 		tier: "global",
@@ -32651,6 +32696,33 @@ var SPONSOR_CATALOG = [
 		seasonBonus: 120,
 		minReputation: 72,
 		penaltyIfLowRep: 8
+	},
+	{
+		id: "sp_global_apparel",
+		name: "علامة إيليت العالمية للملابس",
+		tier: "global",
+		perMatchIncome: 26,
+		seasonBonus: 145,
+		minReputation: 78,
+		penaltyIfLowRep: 9
+	},
+	{
+		id: "sp_global_airlines",
+		name: "الخطوط الملكية العالمية",
+		tier: "global",
+		perMatchIncome: 32,
+		seasonBonus: 180,
+		minReputation: 84,
+		penaltyIfLowRep: 11
+	},
+	{
+		id: "sp_global_holding",
+		name: "مجموعة التاج القابضة العالمية",
+		tier: "global",
+		perMatchIncome: 38,
+		seasonBonus: 220,
+		minReputation: 90,
+		penaltyIfLowRep: 13
 	}
 ];
 var SEASON_GOAL_META = {
@@ -33749,10 +33821,12 @@ var ROLE_DEF = {
 		]
 	]
 };
-var makeFormation = (n, a, d, slots) => ({
+var makeFormation = (n, a, d, st, wk, slots) => ({
 	n,
 	a,
 	d,
+	st,
+	wk,
 	s: slots.map(([role, x, y]) => [
 		...ROLE_DEF[role],
 		x,
@@ -33760,7 +33834,7 @@ var makeFormation = (n, a, d, slots) => ({
 	])
 });
 var FORMATIONS = {
-	"442": makeFormation("4-4-2", 0, 0, [
+	"442": makeFormation("4-4-2", .02, .01, "توازن هجومي بثنائي هجوم وأطراف كلاسيكية قوية ضد 3-5-2.", "تفوق عددي أقل في عمق الوسط أمام 4-3-3 و4-2-3-1.", [
 		[
 			"GK",
 			50,
@@ -33817,7 +33891,7 @@ var FORMATIONS = {
 			17
 		]
 	]),
-	"433": makeFormation("4-3-3", .08, -.08, [
+	"433": makeFormation("4-3-3", .1, -.06, "هجوم ضاغط بأجنحة متقدمة وتفوق قوي ضد 4-4-2 و3-4-3.", "مساحات خلف الأظهرة أمام المرتدات و5-3-2.", [
 		[
 			"GK",
 			50,
@@ -33874,7 +33948,7 @@ var FORMATIONS = {
 			22
 		]
 	]),
-	"4231": makeFormation("4-2-3-1", .03, -.03, [
+	"4231": makeFormation("4-2-3-1", .06, .02, "سيطرة قوية على الوسط وصانع لعب بين الخطوط ضد 4-4-2 و4-5-1.", "تأثر الأطراف أمام أظهرة الجناح في 3-5-2 و3-4-3.", [
 		[
 			"GK",
 			50,
@@ -33931,7 +34005,7 @@ var FORMATIONS = {
 			15
 		]
 	]),
-	"352": makeFormation("3-5-2", .05, -.05, [
+	"352": makeFormation("3-5-2", .07, -.02, "سيطرة عددية في الوسط وأظهرة جناح فعالة ضد 4-2-3-1 و5-3-2.", "ضعف نسبي على الأطراف الدفاعية أمام أجنحة 4-3-3 و3-4-3.", [
 		[
 			"GK",
 			50,
@@ -33988,7 +34062,7 @@ var FORMATIONS = {
 			17
 		]
 	]),
-	"532": makeFormation("5-3-2", -.08, .08, [
+	"532": makeFormation("5-3-2", -.07, .11, "جدار دفاعي صلب يغلق العمق تمامًا ويحد من خطورة 4-3-3.", "قلة الكثافة الهجومية ومعاناة أمام التمريرات العرضية و3-5-2.", [
 		[
 			"GK",
 			50,
@@ -34045,7 +34119,7 @@ var FORMATIONS = {
 			17
 		]
 	]),
-	"451": makeFormation("4-5-1", -.05, .05, [
+	"451": makeFormation("4-5-1", -.04, .08, "كثافة وسط تخنق الاستحواذ وتغلق العمق ضد 4-3-3.", "عزلة رأس الحربة وقلة الفرص أمام 5-3-2 و3-4-3.", [
 		[
 			"GK",
 			50,
@@ -34102,7 +34176,7 @@ var FORMATIONS = {
 			16
 		]
 	]),
-	"343": makeFormation("3-4-3", .12, -.12, [
+	"343": makeFormation("3-4-3", .14, -.1, "قوة هجومية كاسحة وضغط عرضي يربك 5-3-2 و4-5-1.", "خط دفاع مكشوف أمام المرتدات السريعة وأجنحة 4-3-3.", [
 		[
 			"GK",
 			50,
@@ -34159,6 +34233,71 @@ var FORMATIONS = {
 			20
 		]
 	])
+};
+var FORMATION_MATRIX = {
+	"442": {
+		"442": 1,
+		"433": .92,
+		"4231": .9,
+		"352": 1.09,
+		"532": .98,
+		"451": .95,
+		"343": 1.07
+	},
+	"433": {
+		"442": 1.1,
+		"433": 1,
+		"4231": .98,
+		"352": 1.11,
+		"532": .9,
+		"451": .93,
+		"343": 1.08
+	},
+	"4231": {
+		"442": 1.1,
+		"433": 1.02,
+		"4231": 1,
+		"352": .92,
+		"532": .98,
+		"451": 1.08,
+		"343": .96
+	},
+	"352": {
+		"442": .92,
+		"433": .91,
+		"4231": 1.09,
+		"352": 1,
+		"532": 1.1,
+		"451": 1.04,
+		"343": .94
+	},
+	"532": {
+		"442": 1.02,
+		"433": 1.09,
+		"4231": 1.02,
+		"352": .9,
+		"532": 1,
+		"451": 1.04,
+		"343": .89
+	},
+	"451": {
+		"442": 1.04,
+		"433": 1.07,
+		"4231": .93,
+		"352": .96,
+		"532": .95,
+		"451": 1,
+		"343": .91
+	},
+	"343": {
+		"442": .94,
+		"433": .92,
+		"4231": 1.04,
+		"352": 1.06,
+		"532": 1.12,
+		"451": 1.09,
+		"343": 1
+	}
 };
 var TACTICS = {
 	P: {
@@ -35330,9 +35469,10 @@ function renewPlayerContract(club, pid, seasons, offeredSalary) {
 function signSponsorDeal(club, sponsorId) {
 	const board = club.board || createDefaultBoard(1);
 	club.board = board;
-	if (board.activeSponsors.length >= 2) return {
+	const maxSlots = club.finances.reputation >= 60 ? 3 : 2;
+	if (board.activeSponsors.length >= maxSlots) return {
 		ok: false,
-		msg: "لديك الحد الأقصى من عقود الرعاية النشطة (راعيان)."
+		msg: maxSlots === 2 ? "لديك الحد الأقصى الحالي (راعيان). ارفع السمعة إلى 60% لفتح الراعي الثالث." : "لديك الحد الأقصى من عقود الرعاية النشطة (3 رعاة)."
 	};
 	if (board.activeSponsors.some((s) => s.id === sponsorId)) return {
 		ok: false,
@@ -35895,13 +36035,17 @@ function applyMatchToClub(club, userSide, goalsFor, goalsAgainst, events, stats,
 			...sp,
 			matchesLeft: left
 		});
-		else appendClubNews(club, createNewsItem({
-			category: "board",
-			title: `انتهاء عقد الرعاية مع ${sp.name}`,
-			body: `أنهى ${club.n} عقد الرعاية مع ${sp.name}. يمكنك توقيع شريك جديد من قسم الإدارة المالية.`,
-			clubName: club.n,
-			clubLogo: club.lg
-		}));
+		else {
+			const earnedBonus = rep >= sp.minReputation && sp.seasonBonus > 0 ? sp.seasonBonus : 0;
+			if (earnedBonus > 0) incomeSponsors += earnedBonus;
+			appendClubNews(club, createNewsItem({
+				category: "board",
+				title: `انتهاء عقد الرعاية مع ${sp.name}`,
+				body: earnedBonus > 0 ? `أنهى ${club.n} عقد الرعاية مع ${sp.name} وحصل على مكافأة إتمام العقد (+${earnedBonus}م). يمكنك توقيع شريك جديد من قسم الإدارة المالية.` : `أنهى ${club.n} عقد الرعاية مع ${sp.name}. يمكنك توقيع شريك جديد من قسم الإدارة المالية.`,
+				clubName: club.n,
+				clubLogo: club.lg
+			}));
+		}
 	}
 	board.activeSponsors = remainingSponsors;
 	let contractWagesTotal = 0;
@@ -37854,8 +37998,10 @@ var ClubSquadView = ({ club, uid, owners, asks, onUpdateClub, onRefreshMarket, o
 // src/components/TacticsBoardView.tsx
 var TacticsBoardView = ({ club, onUpdateClub }) => {
 	const [oppTactic, setOppTactic] = (0, import_react.useState)("H");
+	const [oppFormation, setOppFormation] = (0, import_react.useState)("442");
 	const chem = (0, import_react.useMemo)(() => computeChemistry(club), [club]);
 	const active = TACTICS[club.t || "P"] || TACTICS.P;
+	const activeFormation = FORMATIONS[club.f || "442"] || FORMATIONS["442"];
 	const inst = club.instructions || createDefaultInstructions();
 	const selectTactic = async (code) => {
 		if (code !== club.t) await onUpdateClub({
@@ -37874,6 +38020,8 @@ var TacticsBoardView = ({ club, onUpdateClub }) => {
 	};
 	const myMult = TACTIC_MATRIX[active.code][oppTactic];
 	const oppMult = TACTIC_MATRIX[oppTactic][active.code];
+	const myFormMult = FORMATION_MATRIX[club.f || "442"]?.[oppFormation] ?? 1;
+	const oppFormMult = FORMATION_MATRIX[oppFormation]?.[club.f || "442"] ?? 1;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
 		children: [
@@ -37941,72 +38089,152 @@ var TacticsBoardView = ({ club, onUpdateClub }) => {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "rounded-2xl border border-[#2A261C] bg-[#101014] p-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center justify-between gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "text-xs font-bold text-[#F3D77A]",
-						children: "محلل المواجهة التكتيكية"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 text-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-[#9A9483]",
-							children: "إذا كان الخصم يلعب بـ:"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							value: oppTactic,
-							onChange: (e) => setOppTactic(e.target.value),
-							className: "min-h-[38px] rounded-lg border border-[#2A261C] bg-[#060608] px-2.5 text-xs text-[#F3ECD8]",
-							children: TACTIC_KEYS.map((k) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-								value: k,
-								children: [
-									TACTICS[k].i,
-									" ",
-									TACTICS[k].n
-								]
-							}, k))
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-3 space-y-2.5 rounded-xl border border-[#2A261C] bg-[#08080B] p-3.5 text-xs",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-1",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								"تأثير خطتك الحالية (",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: active.n }),
-								")"
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: `font-bold tabular-nums ${myMult >= 1.1 ? "text-emerald-400" : myMult <= .9 ? "text-red-400" : "text-[#F3D77A]"}`,
-								children: ["×", myMult.toFixed(2)]
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-xs font-bold text-[#F3D77A]",
+							children: "محلل المواجهة التكتيكية"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 text-xs",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[#9A9483]",
+								children: "إذا كان الخصم يلعب بـ:"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+								value: oppTactic,
+								onChange: (e) => setOppTactic(e.target.value),
+								className: "min-h-[38px] rounded-lg border border-[#2A261C] bg-[#060608] px-2.5 text-xs text-[#F3ECD8]",
+								children: TACTIC_KEYS.map((k) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+									value: k,
+									children: [
+										TACTICS[k].i,
+										" ",
+										TACTICS[k].n
+									]
+								}, k))
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "h-1.5 w-full overflow-hidden rounded-full bg-[#1C1B18]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: `h-full rounded-full ${myMult >= 1.1 ? "bg-emerald-400" : myMult <= .9 ? "bg-rose-400" : "bg-[#D4AF37]"}`,
-								style: { width: `${Math.max(15, Math.min(100, Math.round(myMult / 1.35 * 100)))}%` }
-							})
 						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-1",
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 space-y-2.5 rounded-xl border border-[#2A261C] bg-[#08080B] p-3.5 text-xs",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								"فعالية خطة الخصم (",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: TACTICS[oppTactic].n }),
-								") ضدك"
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: `font-bold tabular-nums ${oppMult >= 1.1 ? "text-red-400" : oppMult <= .9 ? "text-emerald-400" : "text-[#F3D77A]"}`,
-								children: ["×", oppMult.toFixed(2)]
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									"تأثير خطتك الحالية (",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: active.n }),
+									")"
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: `font-bold tabular-nums ${myMult >= 1.1 ? "text-emerald-400" : myMult <= .9 ? "text-red-400" : "text-[#F3D77A]"}`,
+									children: ["×", myMult.toFixed(2)]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-1.5 w-full overflow-hidden rounded-full bg-[#1C1B18]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: `h-full rounded-full ${myMult >= 1.1 ? "bg-emerald-400" : myMult <= .9 ? "bg-rose-400" : "bg-[#D4AF37]"}`,
+									style: { width: `${Math.max(15, Math.min(100, Math.round(myMult / 1.35 * 100)))}%` }
+								})
 							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "h-1.5 w-full overflow-hidden rounded-full bg-[#1C1B18]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: `h-full rounded-full ${oppMult >= 1.1 ? "bg-rose-400" : oppMult <= .9 ? "bg-emerald-400" : "bg-[#D4AF37]"}`,
-								style: { width: `${Math.max(15, Math.min(100, Math.round(oppMult / 1.35 * 100)))}%` }
-							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									"فعالية خطة الخصم (",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: TACTICS[oppTactic].n }),
+									") ضدك"
+								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: `font-bold tabular-nums ${oppMult >= 1.1 ? "text-red-400" : oppMult <= .9 ? "text-emerald-400" : "text-[#F3D77A]"}`,
+									children: ["×", oppMult.toFixed(2)]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-1.5 w-full overflow-hidden rounded-full bg-[#1C1B18]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: `h-full rounded-full ${oppMult >= 1.1 ? "bg-rose-400" : oppMult <= .9 ? "bg-emerald-400" : "bg-[#D4AF37]"}`,
+									style: { width: `${Math.max(15, Math.min(100, Math.round(oppMult / 1.35 * 100)))}%` }
+								})
+							})]
 						})]
-					})]
-				})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 grid gap-3 border-t border-[#2A261C] pt-3 text-xs sm:grid-cols-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-[#2A261C] bg-[#08080B] p-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-bold text-[#F3D77A]",
+										children: [
+											"تشكيلتك الحالية (",
+											activeFormation.n,
+											")"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "tabular-nums text-[11px] text-[#9A9483]",
+										children: [
+											"هجوم ",
+											activeFormation.a >= 0 ? `+${Math.round(activeFormation.a * 100)}` : Math.round(activeFormation.a * 100),
+											"% · دفاع ",
+											activeFormation.d >= 0 ? `+${Math.round(activeFormation.d * 100)}` : Math.round(activeFormation.d * 100),
+											"%"
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-2 text-emerald-300/90",
+									children: ["• قوة: ", activeFormation.st]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-1 text-rose-300/90",
+									children: ["• ضعف: ", activeFormation.wk]
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-[#2A261C] bg-[#08080B] p-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-bold text-[#F3ECD8]",
+										children: "مواجهة التشكيلات"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+										value: oppFormation,
+										onChange: (e) => setOppFormation(e.target.value),
+										className: "min-h-[34px] rounded-lg border border-[#2A261C] bg-[#060608] px-2 text-xs text-[#F3ECD8]",
+										children: Object.keys(FORMATIONS).map((fk) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: fk,
+											children: ["ضد ", FORMATIONS[fk].n]
+										}, fk))
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-2 flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"تشكيلتك (",
+										activeFormation.n,
+										")"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `font-bold tabular-nums ${myFormMult >= 1.07 ? "text-emerald-400" : myFormMult <= .93 ? "text-rose-400" : "text-[#F3D77A]"}`,
+										children: ["×", myFormMult.toFixed(2)]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-1 flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"تشكيلة الخصم (",
+										FORMATIONS[oppFormation].n,
+										")"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: `font-bold tabular-nums ${oppFormMult >= 1.07 ? "text-rose-400" : oppFormMult <= .93 ? "text-emerald-400" : "text-[#F3D77A]"}`,
+										children: ["×", oppFormMult.toFixed(2)]
+									})]
+								})
+							]
+						})]
+					})
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "rounded-2xl border border-[#2A261C] bg-[#101014] p-4",
@@ -39927,79 +40155,134 @@ var EconomyEventsView = ({ club, onUpdateClub }) => {
 					]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "space-y-3 rounded-2xl border border-[#2A261C] bg-[#101014] p-4",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
-							className: "font-display text-sm font-bold text-[#F3D77A]",
-							children: [
-								"عقود الرعاية التجارية (",
-								board.activeSponsors.length,
-								"/2)"
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "text-[11px] text-[#9A9483]",
-							children: "كل راعٍ يمنح دخلًا إضافيًا بعد كل مباراة بشرط الحفاظ على السمعة المطلوبة"
-						})]
-					}),
-					board.activeSponsors.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid gap-2 sm:grid-cols-2",
-						children: board.activeSponsors.map((sp) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between rounded-xl border border-[#D4AF37]/45 bg-[#17150E] px-3 py-2.5 text-xs",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "font-bold text-[#F3D77A]",
-								children: sp.name
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: (() => {
+					const maxSponsorSlots = fin.reputation >= 60 ? 3 : 2;
+					const tierMeta = {
+						local: {
+							label: "محلي",
+							cls: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+						},
+						regional: {
+							label: "إقليمي",
+							cls: "border-sky-500/40 bg-sky-500/10 text-sky-300"
+						},
+						global: {
+							label: "عالمي",
+							cls: "border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#F3D77A]"
+						}
+					};
+					const slotsFull = board.activeSponsors.length >= maxSponsorSlots;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+								className: "font-display text-sm font-bold text-[#F3D77A]",
+								children: [
+									"عقود الرعاية التجارية (",
+									board.activeSponsors.length,
+									"/",
+									maxSponsorSlots,
+									")"
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-[11px] text-[#9A9483]",
-								children: [
-									"متبقي ",
-									sp.matchesLeft,
-									" مباراة · شرط السمعة ",
-									sp.minReputation,
-									"%"
-								]
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-bold text-emerald-400 tabular-nums",
-								children: [
-									"+",
-									sp.perMatchIncome,
-									"م"
-								]
+								children: maxSponsorSlots === 2 ? "يُفتح الراعي الثالث عند سمعة 60% · كل راعٍ يمنح دخلًا لكل مباراة ومكافأة إتمام" : "جميع خانات الرعاية مفتوحة (3/3) · كل راعٍ يمنح دخلًا لكل مباراة ومكافأة إتمام"
 							})]
-						}, sp.id))
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid gap-2 sm:grid-cols-2 lg:grid-cols-4",
-						children: SPONSOR_CATALOG.map((sp) => {
-							const signed = board.activeSponsors.some((a) => a.id === sp.id);
-							const meetsRep = fin.reputation >= sp.minReputation;
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col justify-between rounded-xl border border-[#2A261C] bg-[#08080B] p-3 text-xs",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-bold text-[#F3ECD8]",
-									children: sp.name
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-1 text-[11px] text-[#9A9483]",
-									children: [
-										"+",
-										sp.perMatchIncome,
-										"م/مباراة · شرط سمعة ",
-										sp.minReputation,
-										"%"
-									]
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									disabled: signed || !meetsRep || board.activeSponsors.length >= 2,
-									onClick: () => handleSignSponsor(sp.id),
-									className: "mt-2.5 min-h-[34px] rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[11px] font-bold text-[#F3D77A] disabled:opacity-40",
-									children: signed ? "متعاقد حاليًا" : !meetsRep ? "السمعة غير كافية" : "توقيع العقد"
-								})]
-							}, sp.id);
+						}),
+						board.activeSponsors.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid gap-2 sm:grid-cols-2 lg:grid-cols-3",
+							children: board.activeSponsors.map((sp) => {
+								const tm = tierMeta[sp.tier] || tierMeta.local;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2 rounded-xl border border-[#D4AF37]/45 bg-[#17150E] px-3 py-2.5 text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-bold text-[#F3D77A]",
+											children: sp.name
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `rounded border px-1.5 py-0.5 text-[10px] font-bold ${tm.cls}`,
+											children: tm.label
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-0.5 text-[11px] text-[#9A9483]",
+										children: [
+											"متبقي ",
+											sp.matchesLeft,
+											" مباراة · سمعة ",
+											sp.minReputation,
+											"% · مكافأة +",
+											sp.seasonBonus,
+											"م"
+										]
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "shrink-0 font-bold text-emerald-400 tabular-nums",
+										children: [
+											"+",
+											sp.perMatchIncome,
+											"م"
+										]
+									})]
+								}, sp.id);
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid gap-2 sm:grid-cols-2 lg:grid-cols-4",
+							children: SPONSOR_CATALOG.map((sp) => {
+								const signed = board.activeSponsors.some((a) => a.id === sp.id);
+								const meetsRep = fin.reputation >= sp.minReputation;
+								const tm = tierMeta[sp.tier] || tierMeta.local;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: `flex flex-col justify-between rounded-xl border bg-[#08080B] p-3 text-xs ${signed ? "border-[#D4AF37]/50" : meetsRep ? "border-[#2A261C]" : "border-[#201D16] opacity-75"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start justify-between gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "font-bold text-[#F3ECD8]",
+											children: sp.name
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-bold ${tm.cls}`,
+											children: tm.label
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1.5 space-y-0.5 text-[11px] text-[#9A9483]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-bold text-emerald-400",
+												children: [
+													"+",
+													sp.perMatchIncome,
+													"م"
+												]
+											}),
+											"/مباراة · مكافأة إتمام",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-bold text-[#F3D77A]",
+												children: [
+													"+",
+													sp.seasonBonus,
+													"م"
+												]
+											})
+										] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											"شرط السمعة: ",
+											sp.minReputation,
+											"%"
+										] })]
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										disabled: signed || !meetsRep || slotsFull,
+										onClick: () => handleSignSponsor(sp.id),
+										className: "mt-2.5 min-h-[34px] rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[11px] font-bold text-[#F3D77A] disabled:opacity-40",
+										children: signed ? "متعاقد حاليًا" : !meetsRep ? `يتطلب سمعة ${sp.minReputation}%` : slotsFull ? "الخانات ممتلئة" : "توقيع العقد"
+									})]
+								}, sp.id);
+							})
 						})
-					})
-				]
+					] });
+				})()
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "space-y-4 rounded-2xl border border-[#2A261C] bg-[#101014] p-4",
@@ -41152,13 +41435,14 @@ function advanceMatch(state, targetMinute, userSide = 0, userClub = null, moodA 
 			const effAtk = (atk.member.a || atk.member.r || 60) * (.73 + chemA * .15 + fitA * .08 + morA * .06 + harmA * .04 + talkA);
 			const effDef = (def.member.d || def.member.r || 60) * (.73 + chemD * .15 + fitD * .08 + morD * .06 + harmD * .04 + talkD);
 			const mood = atkIdx === 0 ? moodA : moodB;
-			const mentalityAtk = instA?.mentality === "attacking" ? 1.1 : instA?.mentality === "cautious" ? .88 : 1;
-			const mentalityDef = instD?.mentality === "attacking" ? 1.08 : instD?.mentality === "cautious" ? .9 : 1;
-			const pressingAtk = instA?.pressing === "high" ? 1.06 : instA?.pressing === "low" ? .95 : 1;
+			const mentalityAtk = instA?.mentality === "attacking" ? 1.14 : instA?.mentality === "cautious" ? .85 : 1;
+			const mentalityDef = instD?.mentality === "attacking" ? 1.1 : instD?.mentality === "cautious" ? .88 : 1;
+			const pressingAtk = instA?.pressing === "high" ? 1.07 : instA?.pressing === "low" ? .94 : 1;
 			const widthEdge = instA?.width === "wide" && instD?.defensiveLine === "deep" ? 1.06 : instA?.width === "narrow" && instD?.defensiveLine === "high" ? 1.07 : 1;
-			const highLineRisk = instD?.defensiveLine === "high" ? 1.06 : instD?.defensiveLine === "deep" ? .93 : 1;
+			const highLineRisk = instD?.defensiveLine === "high" ? 1.07 : instD?.defensiveLine === "deep" ? .91 : 1;
+			const formEdge = FORMATION_MATRIX[atk.member.f]?.[def.member.f] ?? 1;
 			const derbyEdge = atk.member.isDerby || def.member.isDerby ? .94 + Math.random() * .16 : 1;
-			let lambda = 1.18 * (effAtk / Math.max(35, effDef)) ** 1.55 * TACTIC_MATRIX[atkTac][defTac] * TACTICS[defTac].defensiveMod * (1 + fA.a - fD.d) * mentalityAtk * mentalityDef * pressingAtk * widthEdge * highLineRisk * derbyEdge * mood;
+			let lambda = 1.18 * (effAtk / Math.max(35, effDef)) ** 1.78 * TACTIC_MATRIX[atkTac][defTac] * formEdge * TACTICS[defTac].defensiveMod * (1 + fA.a - fD.d) * mentalityAtk * mentalityDef * pressingAtk * widthEdge * highLineRisk * derbyEdge * mood;
 			if (atk.redCards > 0) lambda *= .62;
 			if (def.redCards > 0) lambda *= 1.24;
 			if (min >= 60) {
@@ -41170,14 +41454,14 @@ function advanceMatch(state, targetMinute, userSide = 0, userClub = null, moodA 
 			const atkPlayers = sidePlayers(atk);
 			const defPlayers = sidePlayers(def);
 			const gk = defPlayers.find((p) => p.p === "GK") || defPlayers[0];
-			const shots = poisson(Math.max(.18, lambda / 18 * 3.1));
+			const shots = poisson(Math.max(.14, lambda * .54));
 			for (let i = 0; i < shots; i++) {
 				atk.shots += 1;
-				const xg = Math.min(.48, lambda / 18 * .34);
+				const xg = Math.min(.29, Math.max(.05, .115 * (lambda / 1.18) * (.85 + Math.random() * .3)));
 				atk.xg += xg;
 				const shooter = pickWeighted(atkPlayers, (p) => GOAL_WEIGHT[p.p] ?? 1);
 				const assister = pickWeighted(atkPlayers.filter((p) => p.n !== shooter.n), (p) => ASSIST_WEIGHT[p.p] ?? 1);
-				if (Math.random() < xg * (.85 + Math.random() * .35)) {
+				if (Math.random() < xg) {
 					atk.shotsOnTarget += 1;
 					const isPen = Math.random() < .08;
 					state.score[atkIdx] += 1;
@@ -42182,10 +42466,19 @@ function nearestOppDist(sim, oppSide, pos) {
 function isBehindBackline(targetX, oppSide, oppDefLineX) {
 	return oppSide === 1 ? targetX >= oppDefLineX - .025 : targetX <= oppDefLineX + .025;
 }
+function countOutfieldOpponentsAhead(sim, carrier) {
+	const atkDir = carrier.side === 0 ? 1 : -1;
+	let count = 0;
+	for (const op of sim.players) {
+		if (op.side === carrier.side || !op.active || op.role === "GK") continue;
+		if ((op.x - carrier.x) * atkDir > .015 && Math.abs(op.y - carrier.y) < .34) count++;
+	}
+	return count;
+}
 /**
 * Deterministic, tactically reasoned ball-carrier decision tree.
 * Every ball movement originates from a real football read:
-* Shoot -> Clearance under pressure -> Flank Cross -> Through Ball -> Best Passing Lane -> Dribble Carry.
+* Breakaway 1v1 / Shoot -> Clearance under pressure -> Flank Cross -> Through Ball -> Forward/Support Pass -> Dribble Carry.
 */
 function decideCarrierAction(sim, carrier, member, profile, phase, oppDefLineX, nowMs) {
 	const oppSide = 1 - carrier.side;
@@ -42196,17 +42489,48 @@ function decideCarrierAction(sim, carrier, member, profile, phase, oppDefLineX, 
 	const pressureDist = closeOpp ? Math.hypot(closeOpp.x - carrier.x, closeOpp.y - carrier.y) : 1;
 	const underHeavyPressure = pressureDist < .068;
 	const underImmediateTackle = pressureDist < .044;
-	if (distToGoal < .225 && carrier.y > .21 && carrier.y < .79) {
+	const mentality = member.instructions?.mentality || "balanced";
+	const isAttackingMind = mentality === "attacking" || phase === "COUNTER_ATTACK" || phase === "FINAL_THIRD";
+	if (countOutfieldOpponentsAhead(sim, carrier) === 0 && ownDepth > .56 && carrier.role !== "GK") {
+		const tapInMate = distToGoal < .2 ? sim.players.find((m) => {
+			if (m.side !== carrier.side || !m.active || m.id === carrier.id || m.role === "GK") return false;
+			return (m.side === 0 ? 1 - m.x : m.x) < distToGoal + .025 && Math.hypot(m.x - carrier.x, m.y - carrier.y) < .16 && nearestOppDist(sim, oppSide, m) > .085 && Math.abs(m.y - .5) < Math.abs(carrier.y - .5) - .06;
+		}) : null;
+		if (tapInMate) {
+			launchBallAction(sim, carrier, tapInMate, {
+				x: clamp(tapInMate.x + atkDir * .02, .07, .93),
+				y: tapInMate.y
+			}, "short_pass", 0, .58, `تمريرة عرضية حاسمة إلى ${tapInMate.shortName}`);
+			sim.dribbleCarryTime = 0;
+			return;
+		}
+		if (distToGoal < .205) {
+			const targetY = clamp(.41 + (carrier.y < .5 ? .15 : .03), .37, .63);
+			launchBallAction(sim, carrier, null, {
+				x: carrier.side === 0 ? .96 : .04,
+				y: targetY
+			}, "shot", .28, .78 + (carrier.rating - 60) * .004, `تسديدة انفراد (${carrier.shortName})`, false);
+			sim.dribbleCarryTime = 0;
+			return;
+		}
+		sim.decisionCooldown = .2;
+		sim.ball.action = "carry";
+		sim.ball.actionLabel = `انفراد بالمرمى (${carrier.shortName})`;
+		sim.lastActionText = sim.ball.actionLabel;
+		return;
+	}
+	if (distToGoal < (mentality === "attacking" ? .26 : .235) && carrier.y > .18 && carrier.y < .82 && carrier.role !== "GK") {
 		const shotLane = getOpponentLaneMargin(sim, oppSide, carrier, {
 			x: carrier.side === 0 ? .96 : .04,
 			y: carrier.y < .5 ? .54 : .46
 		}, true);
-		if ((distToGoal < .145 || shotLane > .032) && (carrier.role === "FWD" || carrier.slotRole === "AM" || distToGoal < .135)) {
-			const targetY = clamp(.41 + (carrier.y < .5 ? .14 : .04), .37, .63);
+		if (distToGoal < .165 || shotLane > .025 || isAttackingMind && distToGoal < .21) {
+			const targetY = clamp(.4 + (carrier.y < .5 ? .16 : .04), .36, .64);
 			launchBallAction(sim, carrier, null, {
 				x: carrier.side === 0 ? .955 : .045,
 				y: targetY
-			}, "shot", .35, .72 + (carrier.rating - 60) * .004, `تسديدة (${carrier.shortName})`, false);
+			}, "shot", .34, .73 + (carrier.rating - 60) * .004, `تسديدة قوية (${carrier.shortName})`, false);
+			sim.dribbleCarryTime = 0;
 			return;
 		}
 	}
@@ -42292,6 +42616,8 @@ function decideCarrierAction(sim, carrier, member, profile, phase, oppDefLineX, 
 				label: switchBonus > 0 ? `تغيير لعب إلى ${mate.shortName}` : `كرة طويلة إلى ${mate.shortName}`
 			};
 		}
+		if (ownDepth > .56 && (mate.role === "GK" || mate.role === "DEF" && progress < -.05 || progress < -.14)) continue;
+		if (ownDepth > .68 && progress < -.06 && !underImmediateTackle) continue;
 		if (dist <= maxShortDist) {
 			const target = {
 				x: clamp(mate.x + mate.vx * .24, .06, .94),
@@ -42303,12 +42629,13 @@ function decideCarrierAction(sim, carrier, member, profile, phase, oppDefLineX, 
 			const isCentral = mate.y > .28 && mate.y < .72;
 			const isWide = !isCentral;
 			const tacShapeBonus = (isCentral ? profile.centralBias * .18 : (profile.widthScale - .7) * .3) + (mate.role === "MID" ? profile.patience * .16 : 0);
-			const progWeight = 1.05 - profile.patience * .45 + (phase === "COUNTER_ATTACK" ? .65 : 0);
+			const progWeight = 1.25 - profile.patience * .4 + (phase === "COUNTER_ATTACK" ? .75 : 0) + (mentality === "attacking" ? .45 : 0);
 			const safetyPenalty = laneMargin < .032 ? .26 : 0;
 			const recyclePenalty = justPassed && !isWallReturn ? .36 : 0;
-			const backPassBonus = underHeavyPressure && progress < -.02 && space > .07 ? .3 : 0;
+			const backPassBonus = ownDepth < .5 && underHeavyPressure && progress < -.02 && space > .07 ? .28 : 0;
+			const retreatPenalty = progress < -.04 && (mentality === "attacking" || ownDepth > .56) ? .48 + (ownDepth > .66 ? .25 : 0) : 0;
 			const widthBonus = isWide && profile.crossBias > .65 && ownDepth > .48 ? .16 : 0;
-			const shortScore = .24 + Math.min(.16, space) * 3.8 + Math.min(.08, laneMargin) * 2.4 + progress * progWeight + tacShapeBonus + backPassBonus + widthBonus + (isWallReturn ? .32 : 0) - safetyPenalty - recyclePenalty;
+			const shortScore = .24 + Math.min(.16, space) * 3.4 + Math.min(.08, laneMargin) * 2.4 + progress * progWeight + tacShapeBonus + backPassBonus + widthBonus + (isWallReturn ? .32 : 0) - safetyPenalty - recyclePenalty - retreatPenalty;
 			if (!bestChoice || shortScore > bestChoice.score) bestChoice = {
 				mate,
 				target,
@@ -42869,14 +43196,19 @@ function stepPitchSim(sim, dtRaw, A, B, minute, isFinished) {
 				p.intent = "hold_line";
 			}
 		} else if (isCarrier) {
-			const targetGoalX = p.side === 0 ? .91 : .09;
-			const oppClose = findNearestPlayer(sim, oppSide, p, null, true);
-			let evadeY = 0;
-			if (oppClose && Math.hypot(oppClose.x - p.x, oppClose.y - p.y) < .11) evadeY = p.y >= oppClose.y ? .09 : -.09;
-			const cutInside = isWideRole(p.slotRole) && ballDepthOwn > .74 ? (.5 - p.y) * .25 : 0;
-			goalX = clamp(p.x + atkDir * (p.role === "DEF" ? .09 : .15), .07, .93);
-			if (Math.abs(targetGoalX - p.x) < .1) goalX = targetGoalX;
-			goalY = clamp(p.y + evadeY + cutInside, .08, .92);
+			const targetGoalX = p.side === 0 ? .93 : .07;
+			if (countOutfieldOpponentsAhead(sim, p) === 0 && ballDepthOwn > .56) {
+				goalX = targetGoalX;
+				goalY = clamp(p.y * .45 + .275, .36, .64);
+			} else {
+				const oppClose = findNearestPlayer(sim, oppSide, p, null, true);
+				let evadeY = 0;
+				if (oppClose && Math.hypot(oppClose.x - p.x, oppClose.y - p.y) < .11) evadeY = p.y >= oppClose.y ? .09 : -.09;
+				const cutInside = isWideRole(p.slotRole) && ballDepthOwn > .7 ? (.5 - p.y) * .35 : 0;
+				goalX = clamp(p.x + atkDir * (p.role === "DEF" ? .09 : .16), .07, .93);
+				if (Math.abs(targetGoalX - p.x) < .12) goalX = targetGoalX;
+				goalY = clamp(p.y + evadeY + cutInside, .08, .92);
+			}
 			p.intent = "carry";
 		} else if (sim.ball.action === "corner") {
 			const boxX = sim.ball.lastTouchSide === 0 ? .87 : .13;
@@ -47548,6 +47880,8 @@ function App() {
     --color-emerald-400: oklch(76.5% .177 163.223);
     --color-emerald-500: oklch(69.6% .17 162.48);
     --color-emerald-950: oklch(26.2% .051 172.552);
+    --color-sky-300: oklch(82.8% .111 230.318);
+    --color-sky-500: oklch(68.5% .169 237.323);
     --color-rose-300: oklch(81% .117 11.638);
     --color-rose-400: oklch(71.2% .194 13.428);
     --color-black: #000;
@@ -48465,6 +48799,12 @@ function App() {
     gap: calc(var(--spacing) * 4);
   }
 
+  :where(.space-y-0\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * .5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * .5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
   :where(.space-y-1 > :not(:last-child)) {
     --tw-space-y-reverse: 0;
     margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
@@ -48662,6 +49002,10 @@ function App() {
     border-color: #5d553d;
   }
 
+  .border-\[\#201D16\] {
+    border-color: #201d16;
+  }
+
   .border-\[\#222019\] {
     border-color: #222019;
   }
@@ -48783,6 +49127,16 @@ function App() {
   @supports (color: color-mix(in lab, red, red)) {
     .border-red-500\/50 {
       border-color: color-mix(in oklab, var(--color-red-500) 50%, transparent);
+    }
+  }
+
+  .border-sky-500\/40 {
+    border-color: #00a5ef66;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .border-sky-500\/40 {
+      border-color: color-mix(in oklab, var(--color-sky-500) 40%, transparent);
     }
   }
 
@@ -49124,6 +49478,16 @@ function App() {
     background-color: var(--color-emerald-500);
   }
 
+  .bg-emerald-500\/10 {
+    background-color: #00bb7f1a;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-emerald-500\/10 {
+      background-color: color-mix(in oklab, var(--color-emerald-500) 10%, transparent);
+    }
+  }
+
   .bg-emerald-500\/20 {
     background-color: #00bb7f33;
   }
@@ -49228,6 +49592,16 @@ function App() {
 
   .bg-rose-400 {
     background-color: var(--color-rose-400);
+  }
+
+  .bg-sky-500\/10 {
+    background-color: #00a5ef1a;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-sky-500\/10 {
+      background-color: color-mix(in oklab, var(--color-sky-500) 10%, transparent);
+    }
   }
 
   .bg-transparent {
@@ -49643,6 +50017,16 @@ function App() {
     color: var(--color-emerald-300);
   }
 
+  .text-emerald-300\/90 {
+    color: #5ee9b5e6;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .text-emerald-300\/90 {
+      color: color-mix(in oklab, var(--color-emerald-300) 90%, transparent);
+    }
+  }
+
   .text-emerald-400 {
     color: var(--color-emerald-400);
   }
@@ -49663,8 +50047,22 @@ function App() {
     color: var(--color-rose-300);
   }
 
+  .text-rose-300\/90 {
+    color: #ffa2aee6;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .text-rose-300\/90 {
+      color: color-mix(in oklab, var(--color-rose-300) 90%, transparent);
+    }
+  }
+
   .text-rose-400 {
     color: var(--color-rose-400);
+  }
+
+  .text-sky-300 {
+    color: var(--color-sky-300);
   }
 
   .text-white {
@@ -49711,6 +50109,10 @@ function App() {
 
   .opacity-70 {
     opacity: .7;
+  }
+
+  .opacity-75 {
+    opacity: .75;
   }
 
   .shadow {
